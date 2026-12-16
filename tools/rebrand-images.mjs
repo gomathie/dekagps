@@ -43,7 +43,7 @@ import { execFile, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import os from 'node:os'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { Jimp, ResizeStrategy } from 'jimp'
 import { createWorker } from 'tesseract.js'
 import { brandify, brandifyToken } from './white-label.mjs'
@@ -365,7 +365,9 @@ function classifyLines(lines, image, region, scale) {
         w: Math.min(width - x, region.x + Math.ceil(b.x1 / scale) + 1 - x),
         h: Math.min(height - y, region.y + Math.ceil(b.y1 / scale) + 1 - y),
         text: hit.text,
-        replacement: hit.replacement ?? brandFor(hit.text) + (hit.withNext ? ` ${hit.withNext.text.replace(/[^a-z]/gi, '')}` : ''),
+        // keep punctuation around the word: "Pilot:" -> "OneGPS:"
+        replacement: hit.replacement ?? hit.text.replace(/[a-z]+/i, brandFor(hit.text)) + (hit.withNext ? ` ${hit.withNext.text.replace(/[^a-z]/gi, '')}` : ''),
+        conf: hit.conf,
         detail: `OCR "${hit.text}${hit.withNext ? ' ' + hit.withNext.text : ''}" (${Math.round(hit.conf)}%)`
       })
     })
@@ -373,7 +375,42 @@ function classifyLines(lines, image, region, scale) {
   return hits
 }
 
-async function ocrImage(worker, image, hash) {
+/**
+ * The Russian model reads some English UI words as Cyrillic look-alikes
+ * ("Road" -> "Раде"). Before such a word is pixelated, it is read again from
+ * a close-up with the English-only model: a confident Latin word there that
+ * the guide's own English text also uses means the text is English, and it
+ * stays as it is (listed for review instead). The vocabulary check matters:
+ * that model also turns real Russian into Latin look-alikes ("Лада" -> "Napa").
+ */
+let guideWords
+async function englishVocabulary() {
+  if (!guideWords) {
+    const { default: pages } = await import(pathToFileURL(path.join(ROOT, 'src', 'docs', 'search', '7.10.js')).href)
+    guideWords = new Set(pages.flatMap((p) => [p.t, ...(p.h ?? []), p.x].join(' ').toLowerCase().match(/[a-z]{3,}/g) ?? []))
+  }
+  return guideWords
+}
+
+async function checkEnglish(eng, image, hit) {
+  const vocabulary = await englishVocabulary()
+  const { width, height } = image.bitmap
+  const x = Math.max(0, hit.x - hit.h), y = Math.max(0, hit.y - hit.h)
+  const region = { x, y, w: Math.min(width - x, hit.w + 2 * hit.h), h: Math.min(height - y, hit.h * 3) }
+  const scale = 3
+  for (const words of await recognize(eng, image, region, scale, true)) {
+    for (const { text, confidence, bbox } of words) {
+      const box = { x: region.x + bbox.x0 / scale, y: region.y + bbox.y0 / scale, w: (bbox.x1 - bbox.x0) / scale, h: (bbox.y1 - bbox.y0) / scale }
+      const word = text.toLowerCase().replace(/^[^a-z]+|[^a-z]+$/g, '')
+      if (overlaps(box, hit) && word.length >= 3 && vocabulary.has(word) && confidence >= 75) {
+        return { ...hit, action: 'review', detail: `${hit.detail}, reads as English "${text}" (${Math.round(confidence)}%)` }
+      }
+    }
+  }
+  return hit
+}
+
+async function ocrImage({ main: worker, eng }, image, hash) {
   const { width, height } = image.bitmap
   // Guide screenshots are downscaled to 900 px, so UI text is 5–8 px tall;
   // Tesseract needs it upscaled to read it at all.
@@ -396,6 +433,7 @@ async function ocrImage(worker, image, hash) {
   // close-ups did not raise their confidence enough to justify the time.)
   const out = []
   for (const hit of hits) {
+    if (hit.kind === 'cyrillic' && hit.action === 'edit') { out.push(await checkEnglish(eng, image, hit)); continue }
     if (hit.kind !== 'pilot' || hit.action !== 'review') { out.push(hit); continue }
     const padX = hit.h * 3, padY = hit.h
     const x = Math.max(0, hit.x - padX), y = Math.max(0, hit.y - padY)
@@ -440,8 +478,10 @@ function inkInfo(bm, box, bg) {
       const c = [bm.data[i], bm.data[i + 1], bm.data[i + 2]]
       const d = Math.abs(c[0] - bg[0]) + Math.abs(c[1] - bg[1]) + Math.abs(c[2] - bg[2])
       px.push({ c, d })
-      if (d > 120) {
-        strong++
+      if (d > 120) strong++
+      // letter extent: JPEG blurs the soft top/bottom rows of small text, so
+      // a lower threshold than for "strong" ink measures the real cap height
+      if (d > 70) {
         if (x < x0) x0 = x
         if (x > x1) x1 = x
         if (y < y0) y0 = y
@@ -454,7 +494,7 @@ function inkInfo(bm, box, bg) {
   const colour = [0, 1, 2].map((k) => Math.round(top.reduce((sum, p) => sum + p.c[k], 0) / top.length))
   if (x1 < 0) return { colour, bold: false, box }
   const tight = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 }
-  return { colour, bold: strong / (tight.w * tight.h) > 0.3, box: tight }
+  return { colour, bold: strong / (tight.w * tight.h) > 0.4, box: tight }
 }
 
 /**
@@ -463,13 +503,54 @@ function inkInfo(bm, box, bg) {
  */
 function freeRight(bm, box, bg) {
   let free = 0
-  for (let x = box.x + box.w; x < bm.width && free < box.h * 12; x++, free++) {
-    for (let y = box.y; y < box.y + box.h; y++) {
+  for (let x = box.x + box.w; x < bm.width && free < box.h * 12 && isBackgroundColumn(bm, box, bg, x); x++) free++
+  return free
+}
+
+function isBackgroundColumn(bm, box, bg, x) {
+  for (let y = box.y; y < box.y + box.h; y++) {
+    const i = (y * bm.width + x) * 4
+    if (Math.abs(bm.data[i] - bg[0]) + Math.abs(bm.data[i + 1] - bg[1]) + Math.abs(bm.data[i + 2] - bg[2]) > 60) return false
+  }
+  return true
+}
+
+/** True when a row of `box` is non-background across most of its width: a table border or row edge. */
+function crossesRule(bm, box, bg) {
+  for (let y = box.y; y < box.y + box.h; y++) {
+    let ink = 0
+    for (let x = box.x; x < box.x + box.w; x++) {
       const i = (y * bm.width + x) * 4
-      if (Math.abs(bm.data[i] - bg[0]) + Math.abs(bm.data[i + 1] - bg[1]) + Math.abs(bm.data[i + 2] - bg[2]) > 60) return free
+      if (Math.abs(bm.data[i] - bg[0]) + Math.abs(bm.data[i + 1] - bg[1]) + Math.abs(bm.data[i + 2] - bg[2]) > 30) ink++
+    }
+    if (ink > box.w * 0.8) return true
+  }
+  return false
+}
+
+/**
+ * The words that follow a box on its line, up to the next wide gap (a column
+ * or the end of the line), and the empty space after them. Shifting that run
+ * right makes room for a longer replacement without touching other columns.
+ */
+function textRunRight(bm, box, bg) {
+  const wideGap = Math.round(box.h * 1.5)
+  let x = box.x + box.w
+  while (x < bm.width && isBackgroundColumn(bm, box, bg, x)) x++
+  if (x >= bm.width) return null
+  const start = x
+  let end = x, gap = 0
+  for (; x < bm.width; x++) {
+    if (isBackgroundColumn(bm, box, bg, x)) {
+      if (++gap >= wideGap) break
+    } else {
+      gap = 0
+      end = x + 1
     }
   }
-  return free
+  let after = 0
+  for (let c = end; c < bm.width && isBackgroundColumn(bm, box, bg, c); c++) after++
+  return { start, end, after }
 }
 
 const hex = (c) => '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('')
@@ -495,10 +576,37 @@ function planEdits(bm, hits, components) {
   for (const hit of hits) {
     if (hit.action !== 'edit') continue
     const bg = ringColour(bm, hit)
-    // keep a gap of about one letter before whatever follows
-    const maxW = hit.w + Math.max(0, freeRight(bm, hit, bg) - Math.round(hit.h * 0.6))
+    if (hit.kind === 'pilot') {
+      // OCR boxes can stop a pixel short of the last letter: grow the painted
+      // area over ink that touches it (at most a quarter of the line height)
+      for (let grown = 0; grown < hit.h * 0.25 && hit.x + hit.w < bm.width && !isBackgroundColumn(bm, hit, bg, hit.x + hit.w); grown++) hit.w++
+    }
+    // keep a word space before whatever follows
+    let maxW = hit.w + Math.max(0, freeRight(bm, hit, bg) - Math.round(hit.h * 0.35))
     if (hit.kind === 'logo') ops.push({ type: 'logo', x: hit.x, y: hit.y, w: hit.w, h: hit.h, maxW, bg: hex(bg) })
     else if (hit.kind === 'pilot') {
+      // "OneGPS" needs about 1.5x the width of "Pilot". Inside a sentence the
+      // next word follows at once, so the rest of the line is moved right
+      // (into the empty space at its end) instead of squeezing the word.
+      const need = Math.round(hit.w * (hit.replacement.length / Math.max(1, hit.text.length)) * 1.25)
+      // the same word at the same x in other rows is a table column: shifting
+      // cells would break the columns, so those are narrowed instead
+      const inColumn = hits.some((other) => other !== hit && other.kind === 'pilot' && other.action === 'edit' && Math.abs(other.x - hit.x) <= 3)
+      const run = need > maxW && !inColumn && textRunRight(bm, hit, bg)
+      if (run) {
+        const dx = Math.min(need - maxW, run.after - Math.round(hit.h * 0.5))
+        if (dx > 0) {
+          // the moved strip includes the descenders below the word box (",", "y", "g")
+          const top = Math.max(0, hit.y - Math.round(hit.h * 0.1))
+          const bottom = Math.min(bm.height, hit.y + hit.h + Math.round(hit.h * 0.4))
+          const strip = { x: run.start, y: top, w: run.end - run.start + dx, h: bottom - top }
+          // never move table borders or row edges: cells fall back to narrowing
+          if (!crossesRule(bm, strip, bg)) {
+            ops.push({ type: 'shift', x: run.start, y: top, w: run.end - run.start, h: bottom - top, dx, bg: hex(bg) })
+            maxW += dx
+          }
+        }
+      }
       const ink = inkInfo(bm, hit, bg)
       ops.push({
         type: 'text', x: hit.x, y: hit.y, w: hit.w, h: hit.h, bg: hex(bg),
@@ -508,7 +616,9 @@ function planEdits(bm, hits, components) {
       })
       const pin = /^onegps$/i.test(hit.replacement) && stackedPin(hit, components)
       if (pin) {
-        const box = { x: Math.max(0, pin.x - 1), y: Math.max(0, pin.y - 1), w: pin.w + 2, h: pin.h + 2 }
+        // the pin's anti-aliased edge reaches a few pixels past its blue core
+        const pad = Math.max(2, Math.round(pin.h * 0.08))
+        const box = { x: Math.max(0, pin.x - pad), y: Math.max(0, pin.y - pad), w: pin.w + 2 * pad, h: pin.h + 2 * pad }
         ops.push({ type: 'badge', ...box, bg: hex(ringColour(bm, box)) })
       }
     } else if (hit.kind === 'cyrillic') ops.push({ type: 'pixelate', x: hit.x, y: hit.y, w: hit.w, h: hit.h })
@@ -616,18 +726,18 @@ ${section(DRY_RUN ? 'Would be edited (dry run)' : 'Edited', entries.filter((e) =
 
 const tessdata = path.join(CACHE_DIR, 'tessdata')
 
-async function startWorker() {
+async function startWorker(langs = ['eng', 'rus']) {
   // Language data is downloaded once (tessdata CDN) and cached next to the
   // report; Tesseract only writes that cache into an existing folder.
   await mkdir(tessdata, { recursive: true })
-  const worker = await createWorker(['eng', 'rus'], 1, { cachePath: tessdata })
+  const worker = await createWorker(langs, 1, { cachePath: tessdata })
   await worker.setParameters({ tessedit_pageseg_mode: '11' }) // sparse text: UI screenshots
   return worker
 }
 
 /** Scans `files` in this process (one OCR worker); `onDone` is called per image. */
 async function scanFiles(files, onDone) {
-  const worker = USE_OCR && files.length ? await startWorker() : null
+  const worker = USE_OCR && files.length ? { main: await startWorker(), eng: await startWorker(['eng']) } : null
   const entries = []
   const jobs = []
   const scanned = []
@@ -667,7 +777,7 @@ async function scanFiles(files, onDone) {
     }
     onDone()
   }
-  if (worker) await worker.terminate()
+  if (worker) await Promise.all([worker.main.terminate(), worker.eng.terminate()])
   return { entries, jobs, scanned }
 }
 

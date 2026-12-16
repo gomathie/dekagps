@@ -13,6 +13,8 @@
 # edge, top and cap height. `maxW` is how far the drawing may extend right of
 # x (logo) or tx (text) over plain background.
 #   { type: 'badge',    x, y, w, h, bg }   (the pin of a stacked logo)
+#   { type: 'shift',    x, y, w, h, dx, bg } (move the rest of a line right
+#                                             to make room for a longer word)
 #   { type: 'pixelate', x, y, w, h }
 # The script rewrites each `file` in place (JPEG, `quality`), writes
 # "<name>|ok" or "<name>|error|<message>" per job to `results`, and writes
@@ -114,7 +116,7 @@ function Draw-Logo($graphics, $op) {
 
 # Replacement word in the sampled text colour, with the cap height and
 # baseline of the original letters. "OneGPS" is wider than "Pilot": when it
-# would run into the next word it is first narrowed (down to 70 % width, which
+# would run into the next word it is first narrowed (down to 62 % width, which
 # keeps it legible at screenshot sizes) and only then made smaller.
 function Draw-Word($graphics, $op) {
     Fill-Box $graphics $op ([System.Drawing.ColorTranslator]::FromHtml($op.bg))
@@ -126,7 +128,7 @@ function Draw-Word($graphics, $op) {
     $font = New-Object System.Drawing.Font($uiFont, $em, $style, [System.Drawing.GraphicsUnit]::Pixel)
     $width = (Get-TextSize $graphics $op.text $font).Width
     $narrow = [single]1
-    if ($width -gt $maxWidth) { $narrow = [single][Math]::Max(0.7, $maxWidth / $width) }
+    if ($width -gt $maxWidth) { $narrow = [single][Math]::Max(0.62, $maxWidth / $width) }
     if ($width * $narrow -gt $maxWidth) {
         $font.Dispose()
         $em = [single]($em * $maxWidth / ($width * $narrow))
@@ -143,6 +145,16 @@ function Draw-Word($graphics, $op) {
         $graphics.ResetTransform()
         $font.Dispose()
     }
+}
+
+# Moves a strip of the image `dx` px to the right and fills the gap it leaves.
+function Shift-Strip($bitmap, $graphics, $op) {
+    $source = New-Object System.Drawing.Rectangle ([int]$op.x), ([int]$op.y), ([int]$op.w), ([int]$op.h)
+    $strip = $bitmap.Clone($source, $bitmap.PixelFormat)
+    try {
+        Fill-Box $graphics $op ([System.Drawing.ColorTranslator]::FromHtml($op.bg))
+        $graphics.DrawImageUnscaled($strip, [int]$op.x + [int]$op.dx, [int]$op.y)
+    } finally { $strip.Dispose() }
 }
 
 # Pixelate by shrinking the region to a few blocks per line height and
@@ -184,16 +196,19 @@ foreach ($job in $data.jobs) {
                 $graphics.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAlias
                 # pixelate first so later drawing is never pixelated by an overlapping box
                 foreach ($op in ($job.ops | Where-Object { $_.type -eq 'pixelate' })) { Pixelate $bitmap $graphics $op }
+                # move line remainders before the words that need their room are drawn
+                foreach ($op in ($job.ops | Where-Object { $_.type -eq 'shift' })) { Shift-Strip $bitmap $graphics $op }
                 foreach ($op in $job.ops) {
                     switch ($op.type) {
                         'logo' { Draw-Logo $graphics $op }
                         'text' { Draw-Word $graphics $op }
                         'badge' {
                             Fill-Box $graphics $op ([System.Drawing.ColorTranslator]::FromHtml($op.bg))
-                            $side = [single]([Math]::Min($op.w, $op.h) - 2)
+                            $side = [single]([Math]::Min($op.w, $op.h) * 0.88)
                             Draw-Badge $graphics ([single]$op.x + ($op.w - $side) / 2) ([single]$op.y + ($op.h - $side) / 2) $side
                         }
                         'pixelate' { }
+                        'shift' { }
                         default { throw "unknown op '$($op.type)'" }
                     }
                 }
