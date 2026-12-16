@@ -63,7 +63,7 @@ watch(() => props.versionId, () => { expanded.value = new Set() })
 </script>
 
 <template>
-  <nav id="docs-navigation" class="docs-sidebar" aria-label="User guide navigation">
+  <nav id="docs-navigation" class="docs-sidebar" aria-label="Documentation navigation">
     <p v-if="!visibleEntries.length" class="docs-sidebar__empty">
       No page matches “{{ filter }}”.
     </p>

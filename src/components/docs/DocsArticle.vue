@@ -11,7 +11,7 @@ defineOptions({ name: 'DocsArticle' })
 const props = defineProps({
   page: { type: Object, required: true },
   version: { type: Object, required: true },
-  sectionLabel: { type: String, default: 'User Guide' },
+  sectionLabel: { type: String, default: 'Documentation' },
   sectionPath: { type: String, default: '/docs' },
   previous: { type: Object, default: null },
   next: { type: Object, default: null }

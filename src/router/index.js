@@ -197,9 +197,9 @@ const routes = [
     name: 'Docs',
     component: () => import('../views/Docs.vue'),
     meta: {
-      title: 'User Guide',
+      title: 'Documentation',
       description:
-        'The complete OneGPS user guide: platform basics, tracking, reports, fuel monitoring, mobile apps and integrations — searchable, per version.'
+        'The complete OneGPS documentation: platform basics, tracking, reports, fuel monitoring, mobile apps and integrations — searchable, per version.'
     }
   },
   {
@@ -231,9 +231,9 @@ const routes = [
     name: 'DocsVersion',
     component: () => import('../views/Docs.vue'),
     meta: {
-      title: 'User Guide',
+      title: 'Documentation',
       description:
-        'Browse the OneGPS user guide by version: sections, page counts and the full documentation for that release.'
+        'Browse the OneGPS documentation by version: sections, page counts and the full documentation for that release.'
     }
   },
   {
@@ -241,7 +241,7 @@ const routes = [
     name: 'DocsPage',
     component: () => import('../views/Docs.vue'),
     meta: {
-      title: 'User Guide',
+      title: 'Documentation',
       description: 'Step-by-step OneGPS product documentation.'
     }
   },

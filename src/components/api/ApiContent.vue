@@ -2,6 +2,10 @@
   <main class="content-area">
     <div class="content-container">
       <header class="content-header">
+        <router-link to="/docs" class="back-to-docs">
+          <ArrowLeft :size="16" aria-hidden="true" />
+          Back to documentation
+        </router-link>
         <div class="header-badge-row">
           <span class="version-tag">{{ version === 'v3' ? 'NextGen API (v3)' : 'Standard API (v2)' }}</span>
           <span class="endpoints-count-badge">{{ totalEndpoints }} endpoints available</span>
@@ -79,7 +83,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import { Key, Layers } from '@lucide/vue';
+import { ArrowLeft, Key, Layers } from '@lucide/vue';
 import ApiEndpoint from './ApiEndpoint.vue';
 import brand from '../../api/brand.js';
 
@@ -132,6 +136,24 @@ const totalEndpoints = computed(() => {
 
 .content-header {
   margin-bottom: 56px;
+}
+
+.back-to-docs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  margin-bottom: 0.75rem;
+  color: var(--accent-gold);
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: var(--transition-fast);
+}
+
+.back-to-docs:hover {
+  color: var(--accent-gold-light);
 }
 
 .header-badge-row {

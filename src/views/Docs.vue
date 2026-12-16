@@ -41,7 +41,7 @@ const version = computed(() => getVersion(versionId.value))
 const slug = computed(() => route.params.slug || '')
 const entries = computed(() => flattenNav(nav.value))
 const entrySlugs = computed(() => entries.value.map((entry) => entry.slug))
-const sectionLabel = 'User Guide'
+const sectionLabel = 'Documentation'
 const sectionPath = '/docs'
 
 const currentIndex = computed(() => entries.value.findIndex((entry) => entry.slug === slug.value))
@@ -188,7 +188,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             <span aria-hidden="true">/</span>
             <span>{{ sectionLabel }}</span>
           </nav>
-          <h1>OneGPS user guide</h1>
+          <h1>OneGPS documentation</h1>
           <p class="lead">
             The complete product documentation: every screen, module and integration of the OneGPS
             platform, from first login to advanced configuration.
@@ -203,7 +203,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           <DocsSearch
             :version-id="versionId"
             :allowed-slugs="entrySlugs"
-            scope-label="user guide"
+            scope-label="documentation"
             @navigate="goToResult"
           />
         </div>
@@ -215,7 +215,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             aria-current="page"
           >
             <i class="fas fa-book" aria-hidden="true"></i>
-            User Guide
+            Documentation
           </router-link>
           <router-link
             to="/docs/api"
@@ -282,7 +282,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         </div>
 
         <div v-else class="docs-overview">
-          <h2 class="section-title">Browse the user guide</h2>
+          <h2 class="section-title">Browse the documentation</h2>
           <p class="lead docs-overview__lead">
             Version {{ version.label }} documents {{ entries.length }} guide pages across
             {{ sections.length }} sections. New to OneGPS? Start with the first steps below, or search
