@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Print support for the guide:** `@media print` rules in `src/style.css` replace the reference's separate print pages with clean black-on-white output (chrome, sidebar and pager hidden, figures and table rows kept off page boundaries).
 
 ### Changed
+- **Navigation on tablets and phones:** below 1024 px the navbar switches to the menu button (it used to squeeze the links and wrap "Book a Demo" onto three lines at tablet widths). The menu now covers the full screen, includes Contact and Book a Demo, closes with Escape, and stops the page behind it from scrolling.
+- **Images:** the clip-art on Perfect Fit and Technical Support and the blank-tablet photo on Contact were replaced with project photos. The Contact page icons are now matching gold line icons.
+- **Grid layouts:** card grids on service pages, Pricing and Smart Farming no longer leave one card alone on a row at tablet widths. Pricing plans stack in one centred column below 1024 px.
+- **Button size:** buttons are smaller and in proportion with their text: 40 px tall (45 px for large buttons) on desktop, instead of 49–50 px. On phones they stay at least 44 px for tapping.
 - **Book a Demo page:** new photo beside the form (a live in-car map and speed display; Brecht Denil, Unsplash License). The header no longer repeats the form heading: it now says what the demo covers.
 - **Buttons:** outline and secondary buttons now have the same rounded corners as the primary button, and their text is centered. A large outline button is now the same height as a large primary button. The pricing cards use outline buttons instead of underlined links.
 - **Homepage redesign:**
@@ -55,6 +59,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Contact Form Honesty:** The form used to switch to a "request captured" success state without sending anything. It now only reports success after an accepted HTTP response; otherwise it explains the failure and offers the email fallback. The `:disabled` state of `.btn-primary` and link styling inside `.form-error` were added to `src/style.css` to support this.
 
 ### Fixed
+- **Mobile menu after scrolling:** the navbar blur made the menu panel position itself inside the 60 px bar once the page was scrolled.
+- **Stats:** service-page figures and labels ran together on one line; three-figure stat strips left an empty fourth cell.
+- **Stacked sections on phones:** an image now always follows its text, so two images no longer meet between sections.
 - **Request forms:** the intro text under the form heading had no space before the first field (Book a Demo and Contact). The spacing rule targeted a direct child of the panel, but the intro sits inside the form.
 - **Service and industry pages on phones:** the hero and content sections kept two columns on phones, so the text was squeezed, images were thumbnails and the hero button wrapped onto two lines. The seven split-layout pages now stack to one column below 768 px. The Pricing and Industries headers are now centered on wide screens.
 - **Tap targets on phones:** the menu button, docs print button, vehicle-leasing tabs and API tabs, copy and close buttons are now at least 44 px, and the homepage "Explore solutions" link has a larger tap area.

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, watch, onMounted, onUnmounted } from 'vue';
 
 const isScrolled = ref(false);
 const isMobileMenuOpen = ref(false);
@@ -16,22 +16,34 @@ const closeMobileMenu = () => {
   isMobileMenuOpen.value = false;
 };
 
+const handleKeydown = (event) => {
+  if (event.key === 'Escape') closeMobileMenu();
+};
+
+// The open menu covers the page, so the page behind it must not scroll.
+watch(isMobileMenuOpen, (open) => {
+  document.documentElement.style.overflow = open ? 'hidden' : '';
+});
+
 onMounted(() => {
   window.addEventListener('scroll', handleScroll);
+  window.addEventListener('keydown', handleKeydown);
 });
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll);
+  window.removeEventListener('keydown', handleKeydown);
+  document.documentElement.style.overflow = '';
 });
 </script>
 
 <template>
-  <nav class="navbar" :class="{ scrolled: isScrolled }">
+  <nav class="navbar" :class="{ scrolled: isScrolled, 'menu-open': isMobileMenuOpen }">
     <router-link to="/" class="logo" @click="closeMobileMenu">
       <span class="logo-icon">O</span>
       <span class="logo-text">One<span class="highlight">GPS</span></span>
     </router-link>
-    <ul class="nav-links" :class="{ 'mobile-open': isMobileMenuOpen }">
+    <ul id="site-menu" class="nav-links" :class="{ 'mobile-open': isMobileMenuOpen }">
       <li><router-link to="/" @click="closeMobileMenu">Home</router-link></li>
 
       <li><router-link to="/services" @click="closeMobileMenu">Services</router-link></li>
@@ -53,13 +65,24 @@ onUnmounted(() => {
       </li>
 
       <li><router-link to="/pricing" @click="closeMobileMenu">Pricing</router-link></li>
+      <li class="nav-links__actions">
+        <router-link to="/contact" class="btn-outline" @click="closeMobileMenu">Contact</router-link>
+        <router-link to="/book-a-demo" class="btn-primary" @click="closeMobileMenu">Book a Demo</router-link>
+      </li>
     </ul>
     <div class="nav-actions">
       <router-link to="/contact" class="btn-ghost">Contact</router-link>
       <router-link to="/book-a-demo" class="btn-primary">Book a Demo</router-link>
     </div>
-    <button class="mobile-menu-toggle" @click="toggleMobileMenu" aria-label="Toggle menu">
-      <i :class="isMobileMenuOpen ? 'fas fa-times' : 'fas fa-bars'"></i>
+    <button
+      class="mobile-menu-toggle"
+      type="button"
+      :aria-label="isMobileMenuOpen ? 'Close menu' : 'Open menu'"
+      :aria-expanded="isMobileMenuOpen"
+      aria-controls="site-menu"
+      @click="toggleMobileMenu"
+    >
+      <i :class="isMobileMenuOpen ? 'fas fa-times' : 'fas fa-bars'" aria-hidden="true"></i>
     </button>
   </nav>
 </template>
@@ -96,8 +119,23 @@ onUnmounted(() => {
   display: block;
 }
 
-/* Mobile menu */
-@media (max-width: 768px) {
+/* Shown only inside the open mobile menu. */
+.nav-links__actions {
+  display: none;
+}
+
+/* Mobile menu: below 1024px the links move into a full-height panel. */
+@media (max-width: 1024px) {
+  /* backdrop-filter makes the navbar the containing block of fixed children,
+     which would trap the panel inside the 60px bar once the page is scrolled. */
+  .navbar.menu-open {
+    background: var(--bg-primary);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-bottom-color: var(--border-light);
+    transition: none;
+  }
+
   .nav-links.mobile-open {
     display: flex;
     flex-direction: column;
@@ -106,8 +144,9 @@ onUnmounted(() => {
     top: 60px;
     left: 0;
     right: 0;
-    max-height: calc(100vh - 60px);
+    bottom: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
     background: rgba(0, 23, 45, 0.98);
     backdrop-filter: blur(12px);
     padding: 2rem;
@@ -129,6 +168,21 @@ onUnmounted(() => {
     box-shadow: none;
     margin-top: 0.5rem;
     min-width: 100%;
+  }
+
+  .nav-links.mobile-open .nav-links__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 440px;
+    margin-top: 0.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-light);
+  }
+
+  .nav-links.mobile-open .nav-links__actions a {
+    flex: 1 1 140px;
   }
 }
 </style>

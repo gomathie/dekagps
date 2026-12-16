@@ -1,6 +1,4 @@
 <script setup>
-import { onMounted, ref } from 'vue';
-
 /**
  * Reusable closing call-to-action.
  * Defaults match the wording used across the site; copy and destinations can be
@@ -17,38 +15,11 @@ const props = defineProps({
   secondaryTo: { type: String, default: '/contact' },
   secondaryLabel: { type: String, default: 'Contact Us' }
 });
-
-const ctaBox = ref(null);
-
-onMounted(() => {
-  const observerOptions = {
-    root: null,
-    rootMargin: '0px',
-    threshold: 0.1
-  };
-
-  const observer = new IntersectionObserver((entries, observer) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.style.opacity = 1;
-        entry.target.style.transform = 'scale(1)';
-        observer.unobserve(entry.target);
-      }
-    });
-  }, observerOptions);
-
-  if (ctaBox.value) {
-    ctaBox.value.style.opacity = 0;
-    ctaBox.value.style.transform = 'scale(0.95)';
-    ctaBox.value.style.transition = 'all 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
-    observer.observe(ctaBox.value);
-  }
-});
 </script>
 
 <template>
   <section class="cta-section">
-    <div class="cta-box glass-panel" ref="ctaBox">
+    <div v-reveal class="cta-box glass-panel">
       <h2>{{ props.title }}</h2>
       <p>{{ props.text }}</p>
       <div class="cta-buttons">

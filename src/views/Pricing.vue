@@ -334,8 +334,6 @@ ul li {
   background: var(--bg-darker);
 }
 .grid-3 {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 2rem;
 }
 .hardware-card {
@@ -366,6 +364,15 @@ ul li {
   margin-bottom: 0.5rem;
   font-size: 1.1rem;
 }
+/* Three plans need about 1000px; narrower, they stack instead of leaving one card alone. */
+@media (max-width: 1024px) {
+  .pricing-grid {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 560px;
+    margin-inline: auto;
+  }
+}
+
 @media (max-width: 768px) {
   .faq-grid {
     grid-template-columns: 1fr;

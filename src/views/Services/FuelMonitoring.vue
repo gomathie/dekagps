@@ -158,8 +158,6 @@ import CTA from '../../components/CTA.vue';
   text-align: center;
 }
 .grid-3 {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 2rem;
   margin-top: 3rem;
   justify-content: center;

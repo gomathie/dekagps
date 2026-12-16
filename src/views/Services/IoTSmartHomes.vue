@@ -225,7 +225,7 @@ import CTA from '../../components/CTA.vue';
 }
 .workflow-steps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2rem;
   margin-top: 4rem;
 }
@@ -314,6 +314,18 @@ cite {
   }
   .dual-column {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Four steps: 4 columns, then 2, then 1, so no step sits alone on a row. */
+@media (max-width: 1024px) {
+  .workflow-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .workflow-steps {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

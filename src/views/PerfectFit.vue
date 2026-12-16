@@ -79,7 +79,7 @@ const benefits = [
           </ul>
         </div>
         <div class="split__media">
-          <img src="../../images/d8e67f7a-0d74-4f29-907e-415968aed5ca-300x300.jpeg" alt="Operations adapted to OneGPS" loading="lazy" />
+          <img src="../../images/bacf3db8-d48b-4a3c-b636-094978eeb601.jpeg" alt="Engineers reviewing fleet data on a laptop at a container port" loading="lazy" />
         </div>
       </div>
     </section>

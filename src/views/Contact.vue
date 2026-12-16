@@ -1,29 +1,26 @@
 <script setup>
 import ContactForm from '../components/ContactForm.vue';
 import CTA from '../components/CTA.vue';
-import websiteIcon from '../../images/website.png';
-import locationIcon from '../../images/location-3.png';
-import timeIcon from '../../images/time.png';
-import sendIcon from '../../images/send.png';
+import { LifeBuoy, Mail, MapPin, Phone } from '@lucide/vue';
 
 const details = [
   {
-    icon: locationIcon,
+    icon: MapPin,
     title: 'Address',
     lines: ['Kasoa, Human Rights Road', 'Accra, Ghana, Ring Road Barrier']
   },
   {
-    icon: timeIcon,
+    icon: Phone,
     title: 'Phone',
     lines: ['+233-20-794-9676', 'Mon – Sat: 8am – 6pm; Sun CLOSED']
   },
   {
-    icon: sendIcon,
+    icon: Mail,
     title: 'Contact',
     lines: ['info@onegps.africa']
   },
   {
-    icon: websiteIcon,
+    icon: LifeBuoy,
     title: 'Technical Support',
     lines: ['support@onegps.africa']
   }
@@ -65,7 +62,7 @@ const details = [
         </div>
         <div class="grid-4">
           <article v-for="detail in details" :key="detail.title" class="card text-center">
-            <img :src="detail.icon" :alt="detail.title" class="contact-icon" loading="lazy" />
+            <span class="contact-icon" aria-hidden="true"><component :is="detail.icon" :size="22" /></span>
             <h3>{{ detail.title }}</h3>
             <p v-for="line in detail.lines" :key="line">{{ line }}</p>
           </article>
@@ -85,10 +82,14 @@ const details = [
 
 <style scoped>
 .contact-icon {
-  width: 46px;
-  height: 46px;
-  object-fit: contain;
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
   margin-bottom: 1rem;
-  filter: grayscale(1) brightness(1.6) sepia(1) hue-rotate(-10deg) saturate(4);
+  border: 1px solid rgba(230, 172, 3, 0.3);
+  border-radius: 12px;
+  background: rgba(230, 172, 3, 0.08);
+  color: var(--accent-gold);
 }
 </style>

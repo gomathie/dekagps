@@ -218,7 +218,7 @@ import CTA from '../../components/CTA.vue';
 }
 .workflow-steps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2rem;
   margin-top: 4rem;
 }
@@ -261,7 +261,7 @@ import CTA from '../../components/CTA.vue';
 }
 .tech-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2rem;
   margin-top: 3rem;
   text-align: left;
@@ -279,6 +279,21 @@ import CTA from '../../components/CTA.vue';
   .layout-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 2.5rem;
+  }
+  .tech-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Four steps: 4 columns, then 2, then 1, so no step sits alone on a row. */
+@media (max-width: 1024px) {
+  .workflow-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .workflow-steps {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

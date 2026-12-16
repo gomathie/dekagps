@@ -152,8 +152,6 @@ import CTA from '../../components/CTA.vue';
   align-items: center;
 }
 .grid-3 {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 2rem;
 }
 .benefit-card {

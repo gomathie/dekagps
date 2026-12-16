@@ -659,6 +659,57 @@ Compared free (non-Unsplash+) candidates from Unsplash's gps-tracking, fleet-man
 - Screenshots at 1440 px and 390 px.
 - `npm run build` passes and emits the hashed image.
 
+**Date:** 2026-12-16
+
+**Agent Action:** Reduced button size site-wide.
+
+**What was done:**
+- The shared button rule in `src/style.css` sets `line-height: 1.2`. Buttons inherited the body line height (1.6), which with 15 px padding made a 12 px label 49 px tall.
+- Padding: `.btn-primary` 13px 22px; `.btn-secondary`/`.btn-outline` 11px 20px (the 2 px border makes up the difference). `.btn-large` is unchanged. Result: 40 px regular and 45 px large on desktop.
+- Below 768 px, primary/secondary/outline buttons keep `min-height: 44px` for touch.
+
+**Files changed:**
+- `src/style.css`, `CHANGELOG.md`, `agents.md`
+
+**Why:**
+Buttons looked too big for their small uppercase labels.
+
+**Method:**
+Measured every button on /, /services and /pricing in headless Chrome, found no scoped overrides, and changed the one shared rule.
+
+**Verification:**
+- Measured 40 px / 45 px on desktop; computed min-height 44 px at 390 px.
+- Homepage screenshot checked; `npm run build` passes.
+
+**Date:** 2026-12-16
+
+**Agent Action:** Checked every page at phone, tablet and desktop widths and fixed what was not clean.
+
+**What was done:**
+- Navbar (`Navbar.vue`, `style.css`): collapse breakpoint moved from 768 px to 1024 px; full-height menu panel with Contact/Book a Demo (`.nav-links__actions`), Escape to close, page scroll lock, `aria-expanded`/`aria-controls`. `.navbar.menu-open` removes `backdrop-filter` and its transition, because a backdrop-filter makes the navbar the containing block of the fixed panel. Plain menu-link styles now skip `[class*="btn-"]`.
+- `CTA.vue` used its own IntersectionObserver animation; it now uses the shared `v-reveal` directive.
+- `.stat-number` is `display: block` (number and label were inline); tighter `.stat-item` padding at tablet widths.
+- `.metric-strip` columns `minmax(110px, 1fr)` so three metrics share one row.
+- Stacked `.split`: `.split__media` always comes after the text.
+- Six views redefined `.grid-3` as `auto-fit minmax(280-300px)`, which left 2+1 rows on tablets; the overrides were removed so the global `.grid-3` applies. `.workflow-steps` (4 items) is 4/2/1 columns; Fleet Management `.tech-grid` is 3/1. Pricing plans: one centred column below 1024 px.
+- Images: Perfect Fit and Technical Support clip-art and the ContactForm default (blank tablet) replaced with existing project photos; Contact icons are Lucide icons (MapPin, Phone, Mail, LifeBuoy).
+
+**Files changed:**
+- `src/components/Navbar.vue`, `src/components/CTA.vue`, `src/components/ContactForm.vue`, `src/style.css`
+- `src/views/Contact.vue`, `src/views/TechnicalSupport.vue`, `src/views/PerfectFit.vue`, `src/views/Pricing.vue`, `src/views/Industries/SmartFarming.vue`, `src/views/Services/{DriverBehavior,FleetManagement,FuelMonitoring,IoTSmartHomes,TrackingSolutions,WebServices}.vue`
+- `CHANGELOG.md`, `agents.md`
+
+**Why:**
+The user asked for every page to look clean and professional on every screen size.
+
+**Method:**
+Automated audit (page width, button size and wrapping, tap targets) of 24 routes at 390, 820 and 1440 px, plus scaled full-page screenshots reviewed with the design-critique framework. Each finding was traced to its rule and fixed there.
+
+**Verification:**
+- Audit clean at all three widths, apart from expected tall FAQ rows.
+- Menu panel covers the viewport immediately after scrolling; Escape and scroll lock checked.
+- `npm run build` passes.
+
 ## Standing Instructions for ALL Future Agents
 
 > **READ THIS BEFORE MAKING ANY CHANGES.**

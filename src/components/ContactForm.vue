@@ -123,7 +123,7 @@ defineExpose({ reset });
   <div class="form-panel">
     <div class="form-panel__aside">
       <slot name="visual">
-        <img src="../../images/hand-woman-using-digital-tablet.webp" alt="OneGPS team member using a tablet" />
+        <img src="../../images/c7ae9ae9-f68f-421f-b86c-c06e4a318f81.jpeg" alt="OneGPS team meeting with clients around a table" />
       </slot>
     </div>
 
