@@ -22,7 +22,8 @@ const details = [
   {
     icon: LifeBuoy,
     title: 'Technical Support',
-    lines: ['support@onegps.africa']
+    lines: ['support@onegps.africa'],
+    link: { to: '/technical-support', label: 'Visit the support page' }
   }
 ];
 </script>
@@ -65,6 +66,7 @@ const details = [
             <span class="contact-icon" aria-hidden="true"><component :is="detail.icon" :size="22" /></span>
             <h3>{{ detail.title }}</h3>
             <p v-for="line in detail.lines" :key="line">{{ line }}</p>
+            <router-link v-if="detail.link" :to="detail.link.to" class="contact-link">{{ detail.link.label }}</router-link>
           </article>
         </div>
 
@@ -91,5 +93,19 @@ const details = [
   border-radius: 12px;
   background: rgba(230, 172, 3, 0.08);
   color: var(--accent-gold);
+}
+
+.contact-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent-gold);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.contact-link:hover,
+.contact-link:focus-visible {
+  text-decoration: underline;
 }
 </style>

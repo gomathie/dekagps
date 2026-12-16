@@ -58,8 +58,6 @@ onUnmounted(() => {
           <li><router-link to="/docs" @click="closeMobileMenu">Documentation</router-link></li>
           <li><router-link to="/blog" @click="closeMobileMenu">Blog</router-link></li>
           <li><router-link to="/faq" @click="closeMobileMenu">FAQ</router-link></li>
-          <li><router-link to="/technical-support" @click="closeMobileMenu">Technical Support</router-link></li>
-          <li><router-link to="/privacy-policy" @click="closeMobileMenu">Privacy Policy</router-link></li>
         </ul>
       </li>
 

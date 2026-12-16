@@ -905,6 +905,29 @@ Reused the existing `.hardware-card`, `.price-text` and global grid classes; des
 **Verification:**
 - Headless Chrome at 1440, 820 and 390 px: cards 3/3/1 per row for dashcams, no horizontal overflow. `npm run build` passes.
 
+**Date:** 2026-12-17
+
+**Agent Action:** Moved Technical Support under Contact and refined the Technical Support page.
+
+**What was done:**
+- Removed Technical Support (and earlier Privacy Policy) from the navbar Resources dropdown; both stay in the footer. The Contact page's Technical Support card now links to /technical-support (`.contact-link`, 44 px tap height). The page breadcrumb reads Home / Contact / Technical Support.
+- Rewrote `src/views/TechnicalSupport.vue`: clearer hero, topic cards with Lucide icons (global `.card__icon`), a checklist of details to send with a request, channel cards with direct actions (wa.me, mailto, tel), and self-service links to /docs, /faq and /docs/api. Removed the unsourced "98% satisfaction" metric and "multilingual support" claim, and the repeated live-chat buttons.
+- New photos in `images/` (Unsplash License, free commercial use): `technical-support-agent-call.webp` (n1yI8oExVns, Vitaly Gariev, 1200x675) and `technical-support-customer-call.webp` (0J47TNJn_rs, FOTOGRAFÍA EDITORIAL, 800x1198). The user asked for African settings; no free Unsplash photo showed an African agent with a headset, so these show African women on support calls at laptops.
+- The old page images (`43a51143-...webp`, `african-american-dispatch-operator-...webp`) are no longer imported anywhere; the files were left in `images/`.
+
+**Files changed:**
+- `src/views/TechnicalSupport.vue`, `src/views/Contact.vue`, `src/components/Navbar.vue`, `images/technical-support-*.webp` (new), `CHANGELOG.md`, `agents.md`
+
+**Why:**
+Requested by the user: support belongs with Contact, the page needed refining, and photos should show African customer support.
+
+**Method:**
+Reused existing page classes (page-hero, card, card__icon, split, check-list, v-reveal) and Lucide icons; converted photos to WebP with ffmpeg.
+
+**Verification:**
+- Headless Chrome at 1440, 820 and 390 px: no horizontal overflow, both photos load, all 10 reveal elements appear on scroll, contact buttons 40 px (44 px on phones); /contact shows the support link; navbar has no Technical Support or Privacy Policy entry.
+- `npm run build` passes.
+
 ## Standing Instructions for ALL Future Agents
 
 > **READ THIS BEFORE MAKING ANY CHANGES.**
