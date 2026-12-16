@@ -40,5 +40,6 @@ import { ArrowUpRight, Fuel, Gauge, Home, PlugZap } from '@lucide/vue'
 .learn-more { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--accent-gold); font-weight: 600; text-decoration: none; font-size: 0.85rem; transition: gap 0.2s ease, color 0.2s ease; }
 .learn-more:hover { color: var(--primary-hover); gap: 0.65rem; }
 @media (max-width: 1000px) { .solutions-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .solutions-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 768px) { .solutions { padding: 5rem 1.25rem; } .solutions-heading { display: block; margin-bottom: 2.5rem; } .solutions-heading .subtitle { margin-top: 1rem; } .solution-card { min-height: 0; } }
 </style>

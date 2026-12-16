@@ -576,6 +576,39 @@ On article pages the content started below a large repeated header, each title a
 - No generated module still contains a mixed-script word.
 - Headless Chrome, desktop and emulated phone: no horizontal overflow (390 of 390 px), one lightbox opens and Escape closes it, and the moved title id renders.
 
+**Date:** 2026-12-16
+
+**Agent Action:** Redesigned the homepage for a cleaner, more professional look, with a realistic hero animation.
+
+**What was done:**
+- `Hero.vue`: replaced the abstract grid scene with an illustrative OneGPS fleet view.
+  - Layout: an app window with a top bar, a unit list, and an SVG city map (blocks, parks, coastline, named Accra roads, a depot geofence).
+  - Motion: vehicles follow the road paths with GSAP MotionPath (`autoRotate`, so they turn with the road). Through traffic fades in and out at the map edges instead of reversing. The selected unit's trail is drawn from the tween progress.
+  - Live data: the unit card (speed, fuel, ignition, odometer) and the event feed update on timers.
+  - Layout rules: the copy and the scene share a two-column grid that stacks below 1100 px; the unit list is hidden below 640 px; reduced motion places the vehicles statically.
+  - The old floating cards, which overlapped the headline and buttons, are gone.
+- `Home.vue`: added a stats band built only from figures the site already states, a two-column "Why partner" section with Lucide icon cards, a split installation CTA, and an About section with icon values. Inline styles were replaced by scoped classes; the new class names avoid the global `.feature-card`/`.benefit-item` rules.
+- `Solutions.vue`: one column below 640 px.
+
+**Files changed:**
+- `src/components/Hero.vue`, `src/views/Home.vue`, `src/components/Solutions.vue`
+- `CHANGELOG.md`, `agents.md`
+
+**Why:**
+- The hero's floating cards overlapped the headline and buttons.
+- On phones the page was 463 px wide on a 390 px screen.
+- The motion was abstract; the request was a clean, professional homepage with a realistic fleet animation.
+
+**Method:**
+- Reused the installed GSAP (MotionPathPlugin ships with it) and `@lucide/vue`; no new dependency.
+- Checked the existing design tokens and the `v-reveal` directive before writing new styles.
+- Dribbble was requested as inspiration, but it blocks automated fetches and headless browsers. The layout follows common fleet-SaaS patterns instead (copy beside a product view, stats band, icon cards).
+
+**Verification:**
+- `npm run build` passes.
+- Headless Chrome with CDP device emulation at 1440 px and 390 px: no horizontal overflow (390 of 390 px), vehicles move along the roads, and the unit card and event feed update.
+- With `prefers-reduced-motion: reduce`, the vehicles stay still on their roads and the trail is static.
+
 ## Standing Instructions for ALL Future Agents
 
 > **READ THIS BEFORE MAKING ANY CHANGES.**

@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Print support for the guide:** `@media print` rules in `src/style.css` replace the reference's separate print pages with clean black-on-white output (chrome, sidebar and pager hidden, figures and table rows kept off page boundaries).
 
 ### Changed
+- **Homepage redesign:**
+  - **Hero:** a two-column layout. The copy sits next to an illustrative live fleet view: a unit list, and a city map with named roads, a coastline and a depot geofence. Vehicles drive along the roads and turn with them (GSAP MotionPath). The selected unit leaves a route trail, and its detail card (speed, fuel, ignition, odometer) and the event feed update live. With reduced motion the scene stays still.
+  - **Stats band:** replaces the generic proof strip, using figures the site already states (15+ years, 24/7 support, 5 support languages, 170 documented API endpoints).
+  - **Other sections:** "Why partner" is a two-column section with Lucide icon cards. The installation CTA is a split panel. The About section shows icon-led values instead of inline-styled cards.
 - **User Guide readability:** Guide pages use a compact header (search and tabs only), so the article starts near the top of the screen; on phones the version label moves to the breadcrumb. The overview adds a numbered *Start here* list built from the guide's Getting started section, and shows "1 page" instead of "1 pages". The navigation tree opens only the current page's branch instead of every section. A heading that repeated the page title is no longer shown twice; the title takes over its anchor, so existing links still work.
 - **Shared white-label rules:** The brand, URL and identifier replacement rules moved from `tools/import-docs.mjs` to `tools/white-label.mjs`, used by both the docs importer and the screenshot tool. New rules: source-domain e-mail addresses become `support@onegps.africa`, `pilot.*` hosts become `onegps.africa`, and PilotBot/PilotTracker become OneGPSBot/OneGPS Tracker.
 - **Hero realism pass:** Expanded the GSAP scene into a full map-style operations view with grid texture, road corridors, district labels, distributed fleet vehicles, telemetry, and fleet-status panels.
@@ -49,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Contact Form Honesty:** The form used to switch to a "request captured" success state without sending anything. It now only reports success after an accepted HTTP response; otherwise it explains the failure and offers the email fallback. The `:disabled` state of `.btn-primary` and link styling inside `.form-error` were added to `src/style.css` to support this.
 
 ### Fixed
+- **Homepage width on phones:** the page was 463 px wide on a 390 px screen. The Solutions grid kept two columns below 640 px, and hero map layers spilled out. Solutions now stacks to one column, and the hero scene is clipped inside its panel.
 - **Guide page margins on phones:** The article area had no side margins on narrow screens, because the layout's vertical padding rule also reset the container's horizontal padding.
 - **Guide lightbox:** The screenshot lightbox was declared once per content block instead of once per page, so several identical overlays could render together.
 - **Mixed-script words in the guide:** The source pages contain 28 English words typed with a stray Russian letter (for example "оverview" and "кeport"), so searching for words like "overview", "create" or "report" missed those pages. The importer now repairs them, and the guide was regenerated.
