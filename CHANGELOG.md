@@ -48,7 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Contact Form Honesty:** The form used to switch to a "request captured" success state without sending anything. It now only reports success after an accepted HTTP response; otherwise it explains the failure and offers the email fallback. The `:disabled` state of `.btn-primary` and link styling inside `.form-error` were added to `src/style.css` to support this.
 
 ### Fixed
-- **Source branding in guide screenshots:** {SUMMARY}
+- **Source branding in guide screenshots:** The guide screenshots showed the source vendor's logo, product name and Russian sample data. 980 of 3 082 screenshots were edited: 432 logos redrawn, 142 product-name occurrences replaced, 3 138 Russian words pixelated. 77 English words that OCR misread as Russian were detected and left untouched.
 - **Residual source hostname in generated docs:** Added an importer rule for embedded `gps.naviafri.com` references inside code examples, regenerated the 7.10 output, and verified the public API/docs data contains no source-brand or placeholder tokens.
 - **In-article docs navigation:** Preserved linked headings, link-only paragraphs and references next to bullet markers. Section targets are resolved before list regrouping, and an outdated timetable report reference now points to its existing page. All 688 retained guide cross-references are local, with page/heading targets checked across the full guide; the API handoff uses the internal `/docs/api/v2` portal route.
 - **Docs external link leakage:** Removed generated outbound HTTP(S) links and source-vendor host references from the white-labeled User Guide, and added automated checks so they cannot return unnoticed.

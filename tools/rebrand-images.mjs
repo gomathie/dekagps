@@ -274,7 +274,8 @@ function classifyWord(word, next) {
 
   const cyr = (raw.match(CYRILLIC) || []).length
   if (cyr >= 3 && cyr / Math.max(1, letters.length) >= 0.6 && CYRILLIC_ONLY.test(raw)) {
-    return { kind: 'cyrillic', action: conf >= 60 ? 'edit' : 'review', box, text: raw, conf }
+    // three-letter readings are often small English words or icons ("Add" -> "Аля")
+    return { kind: 'cyrillic', action: conf >= (cyr <= 3 ? 85 : 60) ? 'edit' : 'review', box, text: raw, conf }
   }
 
   if (!letters || /[Ѐ-ӿ]/.test(letters)) return null
@@ -307,8 +308,9 @@ function classifyWord(word, next) {
  * `pilot` from `_`.
  */
 function whiteLabelWord(raw) {
+  // OCR sometimes doubles a URL's path slash ("pilot-gps.com//qr"); keep it out of the redrawn text
   const text = brandify(raw)
-  if (text !== raw) return text
+  if (text !== raw) return text.replace(/([^:/])\/{2,}/g, '$1/')
   return /(^|_)pilot(_|$)/i.test(raw) ? brandifyToken(raw) : raw
 }
 
