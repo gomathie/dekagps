@@ -8,7 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { loadSearchIndex } from '../../docs/registry.js'
+import { docsPath, loadSearchIndex } from '../../docs/registry.js'
 
 defineOptions({ name: 'DocsSearch' })
 
@@ -66,7 +66,7 @@ const results = computed(() => {
   return scored.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title)).slice(0, 12)
 })
 
-const target = (result) => `/docs/${props.versionId}/${result.slug}`
+const target = (result) => docsPath(result.slug)
 
 function reset() {
   query.value = ''

@@ -24,8 +24,12 @@ export const defaultVersion = (versions.find((version) => version.current) || ve
 
 export const getVersion = (id) => versions.find((version) => version.id === id) || null
 
-export const docsPath = (versionId, slug = '', anchor = '') =>
-  `/docs/${versionId}${slug ? `/${slug}` : ''}${anchor ? `#${anchor}` : ''}`
+/**
+ * URL of a guide page. The site publishes one version of the guide, so URLs do
+ * not carry it (old /docs/<version>/... links redirect, see src/router/index.js).
+ */
+export const docsPath = (slug = '', anchor = '') =>
+  `/docs${slug ? `/${slug}` : ''}${anchor ? `#${anchor}` : ''}`
 
 /** Navigation tree of a version (cached per session). */
 export async function loadNav(versionId) {

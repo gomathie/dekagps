@@ -127,7 +127,7 @@ const CONTENT_RULES = new Map([
   ['data-columns-for-different-report-types', [{ from: /^PTM$/, untilHeading: true }]],
   ['analytics-', [{ replace: /, the PTM module or/, with: ' or' }]],
   ['how-to-view-dashboards', [{ replace: /the PTM module, (“Geofences”),/, with: '$1' }]],
-  ['modules-2', [{ from: /^OneGPS Task Manager\s*-/ }]],
+  ['modules-2', [{ from: /^OneGPS Task Manager\s*-/ }, { from: /^Garbage collection module\s*-/ }]],
   ['configuration', [
     { from: /^Rebranding for TOTP/, until: /^Visibility of all tariffs/ },
     { from: /^Telegram Bot Configuration/, toEnd: true }
@@ -648,7 +648,7 @@ class PageConverter {
 
     const crossVersion = /^\.\.\/([0-9]+\.[0-9]+)\/?$/.exec(href)
     if (crossVersion && VERSIONS.some((version) => version.id === crossVersion[1])) {
-      return { t: 'a', href: `/docs/${crossVersion[1]}`, external: false, in: children }
+      return { t: 'a', href: '/docs', external: false, in: children }
     }
 
     if (/\.html?($|#)/i.test(href)) return this.internalLink(this.version.id, href, children)

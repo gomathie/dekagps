@@ -164,7 +164,7 @@ async function checkReferences(version, entries) {
         } else if (link.anchor && !target.toc.some((heading) => heading.id === link.anchor)) {
           fail(`${version.id}/${entry.slug}: missing target ${link.v}/${link.page}#${link.anchor}`)
         }
-      } else if (!link.href || !/^\/docs\/(?:7\.10\/?$|api\/v2#event-media-files$)/.test(link.href)) {
+      } else if (!link.href || !/^\/docs(?:\/?$|\/api\/v2#event-media-files$)/.test(link.href)) {
         fail(`${version.id}/${entry.slug}: unresolved link`)
       }
     }
@@ -173,10 +173,9 @@ async function checkReferences(version, entries) {
 }
 
 const NAVIGATION_EXAMPLES = {
-  'what-s-new-in-onegps-7-10': '/docs/7.10/top-panel#ai-assistant',
-  'top-panel': '/docs/7.10/top-panel#navigation-menu',
-  'user-card': '/docs/7.10/settings-1',
-  'timetable-': '/docs/7.10/report-on-timetable-adherence-'
+  'top-panel': '/docs/top-panel#navigation-menu',
+  'user-card': '/docs/settings-1',
+  'timetable-': '/docs/report-on-timetable-adherence-'
 }
 
 async function checkRender(version, entries) {
@@ -185,8 +184,6 @@ async function checkRender(version, entries) {
     const entry = entries.find((entry) => entry.slug === slug)
     if (entry && !sample.some((item) => item.slug === slug)) sample.push(entry)
   }
-  const meta = getVersion(version.id)
-
   for (const entry of sample) {
     const page = await loadPage(version.id, entry.slug)
     if (!page) {
@@ -196,7 +193,6 @@ async function checkRender(version, entries) {
 
     const html = await render(DocsArticle, {
       page,
-      version: meta,
       previous: null,
       next: null
     })

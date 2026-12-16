@@ -9,7 +9,7 @@
  * `docsContentRendered` that the requested page is on screen.
  */
 
-export const DOCS_ROUTE_NAMES = new Set(['Docs', 'DocsVersion', 'DocsPage'])
+export const DOCS_ROUTE_NAMES = new Set(['Docs', 'DocsPage'])
 
 let pending = null
 let renderedPath = null

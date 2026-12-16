@@ -3,13 +3,15 @@
  * Renders one run of inline content (text, emphasis, links, inline images).
  * Recursive: bold/italic/link nodes contain their own inline runs.
  */
+import { docsPath } from '../../docs/registry.js'
+
 defineOptions({ name: 'DocsInline' })
 
 defineProps({
   nodes: { type: Array, default: () => [] }
 })
 
-const target = (node) => `/docs/${node.v}/${node.page}${node.anchor ? `#${node.anchor}` : ''}`
+const target = (node) => docsPath(node.page, node.anchor)
 </script>
 
 <template>

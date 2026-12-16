@@ -4,13 +4,13 @@
  * previous/next pager.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { docsPath } from '../../docs/registry.js'
 import DocsBlocks from './DocsBlocks.vue'
 
 defineOptions({ name: 'DocsArticle' })
 
 const props = defineProps({
   page: { type: Object, required: true },
-  version: { type: Object, required: true },
   sectionLabel: { type: String, default: 'Documentation' },
   sectionPath: { type: String, default: '/docs' },
   previous: { type: Object, default: null },
@@ -35,7 +35,7 @@ const sections = computed(() =>
   props.page.toc.filter((heading) => heading.level <= 3 && heading.id !== titleHeading.value?.id)
 )
 
-const target = (slug) => `/docs/${props.version.id}/${slug}`
+const target = (slug) => docsPath(slug)
 
 /**
  * Scroll-spy for the "On this page" list: the active entry is the last section
@@ -84,8 +84,6 @@ watch(
   <article class="docs-article">
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <router-link :to="sectionPath">{{ sectionLabel }}</router-link>
-      <span aria-hidden="true">/</span>
-      <router-link :to="sectionPath">{{ version.label }}</router-link>
       <span aria-hidden="true">/</span>
       <span>{{ page.title }}</span>
     </nav>

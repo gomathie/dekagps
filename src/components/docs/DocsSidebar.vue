@@ -6,6 +6,7 @@
  * currently open (and that page's own children) is expanded automatically.
  */
 import { computed, ref, watch } from 'vue'
+import { docsPath } from '../../docs/registry.js'
 
 defineOptions({ name: 'DocsSidebar' })
 
@@ -35,7 +36,7 @@ const visibleEntries = computed(() => {
   return props.entries.filter((entry) => (searching ? true : isVisible(entry)) && matches(entry))
 })
 
-const target = (entry) => `/docs/${props.versionId}/${entry.slug}`
+const target = (entry) => docsPath(entry.slug)
 
 function toggle(entry) {
   const next = new Set(expanded.value)

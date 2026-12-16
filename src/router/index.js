@@ -200,7 +200,7 @@ const routes = [
     meta: {
       title: 'Documentation',
       description:
-        'The complete OneGPS documentation: platform basics, tracking, reports, fuel monitoring, mobile apps and integrations — searchable, per version.'
+        'The complete OneGPS documentation: platform basics, tracking, reports, fuel monitoring, mobile apps and integrations — searchable.'
     }
   },
   {
@@ -228,17 +228,12 @@ const routes = [
     }
   },
   {
-    path: '/docs/:version',
-    name: 'DocsVersion',
-    component: () => import('../views/Docs.vue'),
-    meta: {
-      title: 'Documentation',
-      description:
-        'Browse the OneGPS documentation by version: sections, page counts and the full documentation for that release.'
-    }
+    // Documentation URLs used to carry the guide version (/docs/7.10/...).
+    path: '/docs/:version(\\d+\\.\\d+)/:slug?',
+    redirect: (to) => ({ path: to.params.slug ? `/docs/${to.params.slug}` : '/docs', hash: to.hash, query: to.query })
   },
   {
-    path: '/docs/:version/:slug',
+    path: '/docs/:slug',
     name: 'DocsPage',
     component: () => import('../views/Docs.vue'),
     meta: {

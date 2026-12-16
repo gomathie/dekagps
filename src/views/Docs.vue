@@ -7,23 +7,14 @@
  * the navigation tree, search and the article.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import {
-  defaultVersion,
-  docsPath,
-  flattenNav,
-  getVersion,
-  hasPage,
-  loadNav,
-  loadPage
-} from '../docs/registry.js'
+import { useRoute } from 'vue-router'
+import { defaultVersion, docsPath, flattenNav, loadNav, loadPage } from '../docs/registry.js'
 import { docsContentRendered } from '../docs/scroll.js'
 import DocsArticle from '../components/docs/DocsArticle.vue'
 import DocsSearch from '../components/docs/DocsSearch.vue'
 import DocsSidebar from '../components/docs/DocsSidebar.vue'
 
 const route = useRoute()
-const router = useRouter()
 
 const nav = ref([])
 const page = ref(null)
@@ -31,14 +22,9 @@ const isLoading = ref(false)
 const sidebarFilter = ref('')
 const isSidebarOpen = ref(false)
 const layout = ref(null)
-let loadedVersion = null
 
-const versionId = computed(() => {
-  const requested = route.params.version
-  return getVersion(requested) ? requested : defaultVersion
-})
-
-const version = computed(() => getVersion(versionId.value))
+// The site publishes one version of the guide; it is not part of the URL or the page.
+const versionId = defaultVersion
 
 const slug = computed(() => route.params.slug || '')
 const entries = computed(() => flattenNav(nav.value))
@@ -72,9 +58,6 @@ const sections = computed(() => {
     .map((entry) => ({ ...entry, pageCount: (counts.get(entry.slug) || 0) + 1 }))
 })
 
-const loadVersion = async () => {
-  nav.value = await loadNav(versionId.value)
-}
 
 // Each load gets a number, so a slow earlier load cannot replace a newer page.
 let loadToken = 0
@@ -82,7 +65,7 @@ let loadToken = 0
 const loadContent = async () => {
   const token = ++loadToken
   isLoading.value = true
-  const loaded = await loadPage(versionId.value, slug.value)
+  const loaded = await loadPage(versionId, slug.value)
   if (token !== loadToken) return
   isLoading.value = false
 
@@ -111,20 +94,7 @@ const loadContent = async () => {
 watch(
   () => route.path,
   async (path) => {
-    if (route.params.version && !getVersion(route.params.version)) {
-      await router.replace({
-        path: docsPath(defaultVersion, hasPage(defaultVersion, slug.value) ? slug.value : ''),
-        hash: route.hash,
-        query: route.query
-      })
-      return
-    }
-
-    if (versionId.value !== loadedVersion) {
-      loadedVersion = versionId.value
-      sidebarFilter.value = ''
-      await loadVersion()
-    }
+    if (!nav.value.length) nav.value = await loadNav(versionId)
 
     if (slug.value) await loadContent()
     else {
