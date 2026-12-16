@@ -17,6 +17,7 @@ import {
   loadNav,
   loadPage
 } from '../docs/registry.js'
+import { docsContentRendered } from '../docs/scroll.js'
 import DocsArticle from '../components/docs/DocsArticle.vue'
 import DocsSearch from '../components/docs/DocsSearch.vue'
 import DocsSidebar from '../components/docs/DocsSidebar.vue'
@@ -74,14 +75,14 @@ const loadVersion = async () => {
   nav.value = await loadNav(versionId.value)
 }
 
-const loadContent = async () => {
-  if (!slug.value) {
-    page.value = null
-    return
-  }
+// Each load gets a number, so a slow earlier load cannot replace a newer page.
+let loadToken = 0
 
+const loadContent = async () => {
+  const token = ++loadToken
   isLoading.value = true
   const loaded = await loadPage(versionId.value, slug.value)
+  if (token !== loadToken) return
   isLoading.value = false
 
   if (!loaded) {
@@ -104,24 +105,11 @@ const loadContent = async () => {
   }
 }
 
-/**
- * Deep links such as /docs/7.10/top-panel#information-tab point at headings that
- * only exist once the page content has been fetched, so the router's own
- * scrollBehaviour cannot find them.
- */
-const scrollToHash = async () => {
-  await nextTick()
-  if (!route.hash) {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-    return
-  }
-  const target = document.getElementById(route.hash.slice(1))
-  if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' })
-}
-
+// Keyed on the path, not the full URL: following a #heading link on the same
+// page must not reload the article (the router scrolls to the heading itself).
 watch(
-  () => route.fullPath,
-  async () => {
+  () => route.path,
+  async (path) => {
     if (route.params.version && !getVersion(route.params.version)) {
       await router.replace({
         path: docsPath(defaultVersion, hasPage(defaultVersion, slug.value) ? slug.value : ''),
@@ -138,13 +126,34 @@ watch(
     }
 
     if (slug.value) await loadContent()
-    else page.value = null
+    else {
+      loadToken++
+      isLoading.value = false
+      page.value = null
+    }
+    if (route.path !== path) return
 
     isSidebarOpen.value = false
-    await scrollToHash()
+    // The router waits for this before restoring a position or opening a #heading.
+    await nextTick()
+    docsContentRendered(path)
   },
   { immediate: true }
 )
+
+// The navigation drawer covers the page on small screens; like the site menu
+// (Navbar.vue), the page behind it must not scroll.
+// Focus moves into the drawer when it opens and back to its button when it closes.
+const drawerClose = ref(null)
+const drawerToggle = ref(null)
+watch(isSidebarOpen, async (open) => {
+  document.documentElement.style.overflow = open ? 'hidden' : ''
+  // Checked before the drawer hides: afterwards its focused element is gone.
+  const focusWasInDrawer = aside.value?.contains(document.activeElement)
+  await nextTick()
+  if (open) drawerClose.value?.focus()
+  else if (focusWasInDrawer) drawerToggle.value?.focus({ preventScroll: true })
+})
 
 const print = () => window.print()
 
@@ -171,9 +180,28 @@ function onKeydown(event) {
   }
 }
 
-onMounted(() => window.addEventListener('keydown', onKeydown))
+/**
+ * The sidebar has no scroll box of its own. When it is taller than the window it
+ * scrolls with the page and then sticks with its bottom edge in view; CSS cannot
+ * read an element's own height, so it is measured here (see .docs-aside).
+ */
+const aside = ref(null)
+const asideHeight = ref(0)
+let asideObserver = null
 
-onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
+onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
+  asideObserver = new ResizeObserver(([entry]) => {
+    asideHeight.value = Math.ceil(entry.borderBoxSize?.[0]?.blockSize ?? entry.target.offsetHeight)
+  })
+  asideObserver.observe(aside.value)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+  asideObserver?.disconnect()
+  document.documentElement.style.overflow = ''
+})
 </script>
 
 <template>
@@ -228,8 +256,25 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     </section>
 
     <div class="container docs-layout">
-      <aside class="docs-aside" :class="{ 'is-open': isSidebarOpen }">
+      <aside
+        ref="aside"
+        class="docs-aside"
+        :class="{ 'is-open': isSidebarOpen }"
+        :style="{ '--docs-aside-height': `${asideHeight}px` }"
+      >
         <div class="docs-aside__inner">
+          <div class="docs-aside__head">
+            <span>{{ sectionLabel }}</span>
+            <button
+              ref="drawerClose"
+              type="button"
+              class="docs-aside__close"
+              aria-label="Close navigation"
+              @click="isSidebarOpen = false"
+            >
+              <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+          </div>
           <input
             v-model="sidebarFilter"
             type="search"
@@ -248,17 +293,20 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
       <main class="docs-main">
         <button
+          ref="drawerToggle"
           type="button"
           class="docs-aside__toggle"
           :aria-expanded="isSidebarOpen"
           aria-controls="docs-navigation"
-          @click="isSidebarOpen = !isSidebarOpen"
+          @click="isSidebarOpen = true"
         >
           <i class="fas fa-list" aria-hidden="true"></i>
-          {{ isSidebarOpen ? 'Close navigation' : 'Browse documentation' }}
+          Browse documentation
         </button>
 
-        <p v-if="isLoading" class="docs-state">Loading…</p>
+        <!-- Only on the first load: later pages replace the current one once loaded,
+             so the reader never sees the article disappear. -->
+        <p v-if="isLoading && !page" class="docs-state">Loading…</p>
 
         <DocsArticle
           v-else-if="page"
@@ -418,12 +466,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
    sticky inner element had no room to move and scrolled away with the page. */
 .docs-aside {
   position: sticky;
-  top: 6rem;
+  /* 6rem below the navbar; when taller than the window, pinned by its bottom edge instead */
+  top: min(6rem, calc(100vh - var(--docs-aside-height, 0px) - 1.5rem));
   align-self: start;
 }
 
 .docs-aside__inner {
-  max-height: calc(100vh - 8rem);
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -431,8 +479,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   border-right: 1px solid var(--border-light);
 }
 
-.docs-aside__inner :deep(.docs-sidebar) {
-  overflow-y: auto;
+/* drawer header: only shown when the sidebar is the small-screen drawer */
+.docs-aside__head {
+  display: none;
 }
 
 .docs-aside__filter {
@@ -565,7 +614,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     inset: 0;
     z-index: 1100;
     display: none;
-    padding: 5rem 1.5rem 1.5rem;
+    padding: 1.25rem 1.5rem 1.5rem;
     background: rgba(0, 10, 22, 0.97);
     backdrop-filter: blur(10px);
     overflow-y: auto;
@@ -575,14 +624,46 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     display: block;
   }
 
+  .docs-aside__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--text-primary);
+    font-family: var(--font-heading);
+    font-size: 1rem;
+  }
+
+  .docs-aside__close {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    background: none;
+    color: var(--text-primary);
+    font-size: 1.1rem;
+    cursor: pointer;
+  }
+
+  .docs-aside__close:hover,
+  .docs-aside__close:focus-visible {
+    border-color: var(--border-gold);
+    color: var(--accent-gold);
+  }
+
   .docs-aside__inner {
-    max-height: none;
     padding-right: 0;
     border-right: none;
   }
 
+  /* stays under the navbar, so the navigation opens from anywhere in a long article */
   .docs-aside__toggle {
     display: inline-flex;
+    position: sticky;
+    top: 4.75rem;
+    z-index: 10;
+    background: var(--bg-primary);
   }
 
   .docs-hero__controls {

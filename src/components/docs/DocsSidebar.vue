@@ -5,7 +5,7 @@
  * shown when all of its ancestors are expanded. The branch of the page that is
  * currently open (and that page's own children) is expanded automatically.
  */
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 defineOptions({ name: 'DocsSidebar' })
 
@@ -17,7 +17,6 @@ const props = defineProps({
 })
 
 const expanded = ref(new Set())
-const root = ref(null)
 
 const isVisible = (entry) => entry.ancestors.every((slug) => expanded.value.has(slug))
 
@@ -49,37 +48,20 @@ watch(
   () => [props.entries, props.activeSlug],
   ([entries, activeSlug]) => {
     if (!entries.length) return
-    // Only the open page's branch is expanded: with every section open the
-    // tree is ~70 rows long before the reader has chosen anything.
-    const next = new Set(expanded.value)
+    // Only the open page's branch is expanded. Branches of earlier pages close
+    // again, otherwise the tree grows with every page the reader visits.
     const active = entries.find((item) => item.slug === activeSlug)
-    if (active) for (const slug of [...active.ancestors, active.slug]) next.add(slug)
-    expanded.value = next
-    revealActive()
+    expanded.value = new Set(active ? [...active.ancestors, active.slug] : [])
   },
   { immediate: true }
 )
-
-// The tree scrolls inside the sidebar; keep the open page's link in view.
-// Only the sidebar box scrolls (scrollIntoView would also move the page).
-async function revealActive() {
-  await nextTick()
-  const box = root.value
-  const row = box?.querySelector('.docs-sidebar__row.is-active')
-  if (!row) return
-  const rowRect = row.getBoundingClientRect()
-  const boxRect = box.getBoundingClientRect()
-  if (rowRect.top < boxRect.top || rowRect.bottom > boxRect.bottom) {
-    box.scrollTop += rowRect.top - boxRect.top - boxRect.height / 3
-  }
-}
 
 // A different version has an entirely different tree.
 watch(() => props.versionId, () => { expanded.value = new Set() })
 </script>
 
 <template>
-  <nav id="docs-navigation" ref="root" class="docs-sidebar" aria-label="Documentation navigation">
+  <nav id="docs-navigation" class="docs-sidebar" aria-label="Documentation navigation">
     <p v-if="!visibleEntries.length" class="docs-sidebar__empty">
       No page matches “{{ filter }}”.
     </p>

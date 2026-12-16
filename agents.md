@@ -783,6 +783,34 @@ Used the ffmpeg already installed on the machine (no new npm dependency). The im
 - `npm run build` passes; `dist/assets` contains no JPEG files.
 - Headless Chrome on the eight affected routes: every image loads, none broken.
 
+**Date:** 2026-12-16
+
+**Agent Action:** QA pass on Documentation navigation; fixed the seams at their source.
+
+**What was done:**
+- **One scroll owner.** The router's `scrollBehavior` and `Docs.vue` both scrolled (router to the top, then the view smooth-scrolled again), and the router scrolled before the page content existed, so Back/Forward positions were lost. New `src/docs/scroll.js`: for the Docs routes the router waits until `Docs.vue` calls `docsContentRendered(path)`, then applies the saved position, the #heading (honouring its CSS `scroll-margin-top`) or the top. New pages and Back/Forward use `behavior: 'instant'`, because `style.css` sets `scroll-behavior: smooth` on the document; same-page #heading links stay smooth. `router.beforeEach` resets the rendered marker.
+- **No reload on #hash links.** `Docs.vue` watched `route.fullPath`, so an "On this page" link reloaded and re-rendered the article. It now watches `route.path`.
+- **No Loading flash.** The current article stays until the next one is loaded; "Loading…" shows only when there is no page yet. A load counter stops a slow earlier load from replacing a newer page.
+- **Search:** Enter on a result only emitted `navigate` and cleared the field; `DocsSearch.vue` now pushes the route (a mouse click follows the router-link as before).
+- **Sidebar:** removed the inner scroll box (`max-height` + `overflow`) and the code that scrolled it. A ResizeObserver measures the aside; `top: min(6rem, 100vh - height - 1.5rem)` keeps it pinned when it fits and pins it by its bottom edge when it is taller. `DocsSidebar.vue` expanded branches cumulatively, contrary to its own comment; it now expands only the current page's path.
+- **Phone drawer:** the toggle is sticky under the navbar; the drawer has a header with a 44 px close button (the toggle was underneath the overlay, so there was no visible way to close it); the page behind is scroll-locked like the site menu (Navbar.vue); focus moves to the close button on open and back to the toggle on close.
+
+**Files changed:**
+- `src/docs/scroll.js` (new), `src/router/index.js`
+- `src/views/Docs.vue`, `src/components/docs/DocsSidebar.vue`, `src/components/docs/DocsSearch.vue`
+- `CHANGELOG.md`, `agents.md`
+
+**Why:**
+The user reported the documentation still did not feel seamless and that the sidebar was confined in a box that scrolls inside.
+
+**Method:**
+A headless-Chrome QA script walked reader flows (overview card, pager Next from page bottom, Back, "On this page" links, in-article link and Back, sidebar link, keyboard search, phone drawer) and recorded per step: Loading flashes, article re-creation, a scroll timeline, sidebar state and console errors. Each finding was traced to its cause and fixed there; the walk was repeated after each fix.
+
+**Verification:**
+- QA walk at 1440x900 and 390x844: 0 Loading flashes and 0 article rebuilds after the first page; new pages open at the top with no animation; Back restores 973 px and 8516 px exactly; "On this page" lands headings 111-113 px from the top (under the navbar); keyboard search opens the result; no console errors.
+- Phone drawer: toggle at 76 px while scrolled, close button focused on open, page locked, position kept after closing, focus back on the toggle.
+- `npm run check:docs` and `npm run build` pass.
+
 ## Standing Instructions for ALL Future Agents
 
 > **READ THIS BEFORE MAKING ANY CHANGES.**

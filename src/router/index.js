@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Home from '../views/Home.vue'
+import { DOCS_ROUTE_NAMES, docsScrollBehavior, resetDocsRendered } from '../docs/scroll.js'
 
 /**
  * Routes mirror the information architecture of the reference site.
@@ -304,6 +305,7 @@ const router = createRouter({
   history: createWebHistory(),
   routes,
   scrollBehavior(to, from, savedPosition) {
+    if (DOCS_ROUTE_NAMES.has(to.name)) return docsScrollBehavior(to, from, savedPosition)
     if (to.hash) {
       return {
         el: to.hash,
@@ -333,6 +335,10 @@ const setMeta = (attribute, key, content) => {
   }
   tag.setAttribute('content', content)
 }
+
+router.beforeEach(() => {
+  resetDocsRendered()
+})
 
 router.afterEach((to) => {
   const newTitle = to.meta?.title ? `${to.meta.title} | ${base}` : `${base} | GPS Tracking & Telematics`

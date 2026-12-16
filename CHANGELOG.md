@@ -62,6 +62,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Contact Form Honesty:** The form used to switch to a "request captured" success state without sending anything. It now only reports success after an accepted HTTP response; otherwise it explains the failure and offers the email fallback. The `:disabled` state of `.btn-primary` and link styling inside `.form-error` were added to `src/style.css` to support this.
 
 ### Fixed
+- **Documentation navigation:**
+  - Moving between pages no longer flashes "Loading…" or glides back to the top: the next page replaces the current one and opens at its top at once.
+  - Links in "On this page" no longer reload the article; they glide to the section.
+  - Back and Forward return to the exact reading position.
+  - Pressing Enter on a search result now opens it (only a mouse click worked before).
+  - The sidebar no longer scrolls inside its own box and no longer keeps the branches of every page visited open. It stays in view and scrolls with the page when it is taller than the window.
+  - On phones, the "Browse documentation" button stays under the navbar while reading, the navigation drawer has a close button, and the page behind the drawer no longer scrolls.
 - **Mobile menu after scrolling:** the navbar blur made the menu panel position itself inside the 60 px bar once the page was scrolled.
 - **Stats:** service-page figures and labels ran together on one line; three-figure stat strips left an empty fourth cell.
 - **Stacked sections on phones:** an image now always follows its text, so two images no longer meet between sections.

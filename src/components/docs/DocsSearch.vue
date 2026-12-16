@@ -7,6 +7,7 @@
  * result shows the text around the match so the query is recognisable.
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { loadSearchIndex } from '../../docs/registry.js'
 
 defineOptions({ name: 'DocsSearch' })
@@ -18,6 +19,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['navigate'])
+const router = useRouter()
 
 const query = ref('')
 const index = ref(null)
@@ -92,7 +94,11 @@ function onKeydown(event) {
     activeIndex.value = (activeIndex.value - 1 + results.value.length) % results.value.length
   } else if (event.key === 'Enter') {
     const result = results.value[activeIndex.value]
-    if (result) select(result)
+    if (!result) return
+    event.preventDefault()
+    // A mouse click follows the result's router-link; Enter has no link to follow.
+    router.push(target(result))
+    select(result)
   }
 }
 
