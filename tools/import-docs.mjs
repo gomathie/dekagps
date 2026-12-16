@@ -76,11 +76,66 @@ const PAGE_ALIASES = new Map([['report-on-round-trip', 'report-on-timetable-adhe
 // Pages (with their sub-pages) left out of the OneGPS guide: source release notes,
 // the API branch (replaced by /docs/api) and pages about the source vendor's own
 // releases and self-hosted servers.
+//
+// OneGPS is a white label: the guide documents what OneGPS offers, not everything
+// the source product has. Add a page here to keep it out of every future import.
 const EXCLUDED_BRANCHES = new Set([
   'release-notes',
   'working-with-api-requests',
   'what-s-new-in-onegps-7-10',
-  'system-requirements-for-a-stand-alone-server'
+  'system-requirements-for-a-stand-alone-server',
+  'fuel-3', // Admin panel > Fuel
+  'qr-code', // Admin panel > QR code
+  'rebranding', // Admin panel > Settings > Rebranding
+  'onegps-guarda', // mobile app (all sub-pages)
+  'onegps-driver', // mobile app (all sub-pages)
+  'onegps-tracker', // mobile app
+  'telegram-bot', // mobile app (all sub-pages); Mobile applications keeps only OneGPS Mobile
+  'onegps-task-manager', // PTM module (all sub-pages)
+  'ptm', // PTM report type and its Matrix reports
+  'garbage-collection-module' // works through PTM tasks
+])
+
+/**
+ * Passages in kept pages that describe an excluded page's feature, matched on the
+ * plain text of a block so they survive re-imports:
+ *   { from }            drop each block whose text matches,
+ *   { from, images }    ... and the image blocks directly after it,
+ *   { from, until }     drop from the matching block up to (not including) the
+ *                       first later block matching `until` (a whole section),
+ *   { from, toEnd }     drop from the matching block to the end of the page,
+ *   { from, untilHeading } drop from the matching block up to the next heading,
+ *   { item }            drop matching items from the page's lists,
+ *   { row }             drop matching rows from the page's tables,
+ *   { replace, with }   rewrite matching text inside the page's text runs.
+ */
+const CONTENT_RULES = new Map([
+  ['mobile-applications', [
+    { from: /^OneGPS Guarda\b/, images: 1 },
+    { from: /^OneGPS Tracker/, images: 1 },
+    { from: /^Telegram Bot\b/, images: 1 },
+    { from: /^PTM\s*\(OneGPS Task Manager\)/, images: 1 }
+  ]],
+  ['how-to-add-a-configuration-to-a-partner', [{ item: /^To connect a Telegram bot\b/ }, { row: /^Telegram bot\b/ }]],
+  // The act of accomplished works is filled in by the driver in the OneGPS Driver app.
+  ['how-to-create-a-task', [
+    { from: /^Act of accomplished works$/, until: /^Map$/ },
+    { from: /^Template for act\b/ }
+  ]],
+  // PTM (OneGPS Task Manager) is not part of the OneGPS guide.
+  ['report-types-in-the-report-builder', [{ item: /^PTM\b/ }, { from: /^PTM$/, untilHeading: true }]],
+  ['data-columns-for-different-report-types', [{ from: /^PTM$/, untilHeading: true }]],
+  ['analytics-', [{ replace: /, the PTM module or/, with: ' or' }]],
+  ['how-to-view-dashboards', [{ replace: /the PTM module, (“Geofences”),/, with: '$1' }]],
+  ['modules-2', [{ from: /^OneGPS Task Manager\s*-/ }]],
+  ['configuration', [
+    { from: /^Rebranding for TOTP/, until: /^Visibility of all tariffs/ },
+    { from: /^Telegram Bot Configuration/, toEnd: true }
+  ]],
+  ['settings-5', [
+    { replace: / and change the brand name of the partner \(rebranding\)/, with: '' },
+    { item: /^Url PTM\b/ }
+  ]]
 ])
 const REPLACEMENT_ROUTES = new Map([['event-media-files', '/docs/api/v2#event-media-files']])
 
@@ -946,17 +1001,93 @@ async function collectPage(version, entry) {
     sourceAnchorId: anchor.sourceAnchorId,
     headingId: headings.find((heading) => heading.index <= anchor.blockIndex)?.id || ''
   }))
-  const blocks = PageConverter.groupBullets(rawBlocks)
+  const blocks = applyContentRules(entry.slug, PageConverter.groupBullets(rawBlocks))
+  const keptIds = new Set(blocks.flatMap((block) => (block.t === 'h' && block.id ? [block.id] : [])))
 
   return {
     slug: entry.slug,
     title: entry.title,
     source: entry.href,
     blocks,
-    toc: converter.headings,
+    toc: converter.headings.filter((heading) => keptIds.has(heading.id)),
     anchors,
     linkCount: converter.pendingLinks.length
   }
+}
+
+/** Applies CONTENT_RULES for one page; every rule must match, so a changed source page is noticed. */
+function applyContentRules(slug, blocks) {
+  const rules = CONTENT_RULES.get(slug)
+  if (!rules) return blocks
+  let out = blocks
+  for (const rule of rules) {
+    if (rule.replace) {
+      let hits = 0
+      const rewrite = (nodes) => {
+        for (const node of nodes || []) {
+          if (node.t === 'text' && rule.replace.test(node.v)) {
+            node.v = node.v.replace(rule.replace, rule.with)
+            hits++
+          }
+          if (node.in) rewrite(node.in)
+        }
+      }
+      const walk = (list) => {
+        for (const block of list) {
+          if (block.in) rewrite(block.in)
+          if (block.items) block.items.forEach(walk)
+          if (block.rows) block.rows.forEach((row) => row.forEach(walk))
+          if (block.blocks) walk(block.blocks)
+        }
+      }
+      walk(out)
+      if (!hits) throw new Error(`content rule for ${slug} matched nothing: ${rule.replace}`)
+      continue
+    }
+    if (rule.item || rule.row) {
+      let hits = 0
+      const walk = (list) => {
+        for (const block of list) {
+          if (block.t === 'list' && rule.item) {
+            const before = block.items.length
+            block.items = block.items.filter((item) => !rule.item.test(plainText(item)))
+            hits += before - block.items.length
+          }
+          if (block.t === 'table' && rule.row) {
+            const before = block.rows.length
+            block.rows = block.rows.filter((row) => !rule.row.test(plainText(row.flat())))
+            hits += before - block.rows.length
+          }
+          if (block.items) block.items.forEach(walk)
+          if (block.blocks) walk(block.blocks)
+        }
+      }
+      walk(out)
+      if (!hits) throw new Error(`content rule for ${slug} matched nothing: ${rule.item || rule.row}`)
+      continue
+    }
+    const kept = []
+    let hits = 0
+    for (let i = 0; i < out.length; i++) {
+      if (!rule.from.test(plainText([out[i]]))) {
+        kept.push(out[i])
+        continue
+      }
+      hits++
+      if (rule.toEnd) {
+        i = out.length
+      } else if (rule.untilHeading) {
+        while (i + 1 < out.length && out[i + 1].t !== 'h') i++
+      } else if (rule.until) {
+        while (i + 1 < out.length && !rule.until.test(plainText([out[i + 1]]))) i++
+      } else {
+        for (let n = 0; n < (rule.images || 0) && out[i + 1]?.t === 'img'; n++) i++
+      }
+    }
+    if (!hits) throw new Error(`content rule for ${slug} matched nothing: ${rule.from}`)
+    out = kept
+  }
+  return out
 }
 
 /** Fills in `src` for images that were queued while a batch was converted. */
