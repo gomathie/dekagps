@@ -811,6 +811,32 @@ A headless-Chrome QA script walked reader flows (overview card, pager Next from 
 - Phone drawer: toggle at 76 px while scrolled, close button focused on open, page locked, position kept after closing, focus back on the toggle.
 - `npm run check:docs` and `npm run build` pass.
 
+**Date:** 2026-12-16
+
+**Agent Action:** Documentation: open pages at the article start, replace the side-stripe accent style site-wide, remove two guide pages.
+
+**What was done:**
+- **"Loads the whole again":** no reload happened (checked: same document, no Loading flash), but every page change jumped to scroll 0, above the search and tabs. `src/docs/scroll.js` now opens a page reached from another docs page at the start of the content area: `Docs.vue` passes `.docs-layout` to `docsContentRendered(path, anchor)`, and its CSS `scroll-margin-top: 4.5rem` sets the gap below the navbar. A reader still above that point keeps their place; arriving from another part of the site still starts at the top.
+- **Side-stripe accent removed** (the user called it a generic style): docs sidebar active row (now a solid gold pill, navy text, gold focus outline), "On this page" rail line, docs callout (full border + round icon badge), docs quote and `.quote-card` (full border), Hero `.app-unit.is-selected` (full outline), `.highlight-box` in DriverBehavior, IoTSmartHomes and TrackingSolutions (full border). Removed the unused `.benefit-item` and `.section-divider-left` rules (no template uses them). The `.check-list` tick is drawn with borders but is not a stripe and was kept.
+- **Removed pages:** `what-s-new-in-onegps-7-10` and `system-requirements-for-a-stand-alone-server` added to `EXCLUDED_BRANCHES` in `tools/import-docs.mjs`; regenerated from cache (0 network requests). Links to them elsewhere stay as plain text (existing importer behaviour). The mobile app's own "What's new" page (`what-s-new`) was kept.
+
+**Files changed:**
+- `src/docs/scroll.js`, `src/views/Docs.vue`
+- `src/components/docs/DocsSidebar.vue`, `src/components/docs/DocsArticle.vue`, `src/components/docs/DocsBlocks.vue`, `src/components/Hero.vue`, `src/style.css`, `src/views/Services/{DriverBehavior,IoTSmartHomes,TrackingSolutions}.vue`
+- `tools/import-docs.mjs`, `src/docs/**` (regenerated)
+- `CHANGELOG.md`, `agents.md`
+
+**Why:**
+User feedback: page clicks looked like full reloads; the left-stripe active style looked generic; the two pages are not needed.
+
+**Method:**
+Frame captures 80 ms / 300 ms / 1 s after a sidebar click from mid-article; grep for `border-left` and inset box-shadow stripes across `src`; generator-level page exclusion.
+
+**Verification:**
+- Sidebar click from 1500 px and in-article link from 3788 px open the next page at 193 px; Next opens at 195 px; Back restores 965 px and 8518 px; no console errors.
+- `npm run check:docs` passes (572 pages, 664 article links); `npm run build` passes.
+- Screenshots of the sidebar, a docs note and the Telematics quote card checked.
+
 ## Standing Instructions for ALL Future Agents
 
 > **READ THIS BEFORE MAKING ANY CHANGES.**

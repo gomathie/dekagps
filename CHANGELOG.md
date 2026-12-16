@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Print support for the guide:** `@media print` rules in `src/style.css` replace the reference's separate print pages with clean black-on-white output (chrome, sidebar and pager hidden, figures and table rows kept off page boundaries).
 
 ### Changed
+- **Accent style:** the gold side-stripe accent is gone everywhere. The open page in the documentation sidebar is a solid gold pill with navy text (like the primary button), "On this page" marks the current section in gold without a side line, notes are fully bordered cards with a round icon badge, quotes and the service-page highlight boxes are fully bordered cards, and the hero's selected vehicle has a full gold outline. Keyboard focus in the sidebar is a gold outline.
 - **Site images are WebP:** the 12 JPEG photos used on the marketing pages (Industries, Services, Blog, Telematics, Contact, Perfect Fit, Technical Support, Web Services) were converted to WebP (quality 80, at most 1600 px wide). Total size fell from 3.2 MB to 0.8 MB; the three industry photos went from about 0.9 MB each to about 0.16 MB. Documentation screenshots are unchanged.
 - **Documentation reading and navigation:** article pages use a three-column layout on wide screens (page tree, text, and a sticky "On this page" list that highlights the section being read). Body text is larger (17 px, 1.75 line height) and kept to a readable line length; major sections are separated by a rule. The page tree stays in view while scrolling and scrolls itself to the current page. Note boxes from the source guide are shown as callouts with an info icon instead of borderless tables, and screenshots no longer show stray "1." captions.
 - **Documentation naming:** the User Guide is now called Documentation in the navbar, footer, page heading, tabs, breadcrumbs, search and page titles. API Reference was removed from the Resources menu; it stays reachable from the Documentation tabs and the footer. The API pages have a "Back to documentation" link above the title.
@@ -62,6 +63,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Contact Form Honesty:** The form used to switch to a "request captured" success state without sending anything. It now only reports success after an accepted HTTP response; otherwise it explains the failure and offers the email fallback. The `:disabled` state of `.btn-primary` and link styling inside `.form-error` were added to `src/style.css` to support this.
 
 ### Fixed
+- **Documentation page changes:** opening another page from the sidebar, the pager or a link now shows the new page at the start of its article instead of jumping back above the search and tabs, which made every click look like a full reload.
 - **Documentation navigation:**
   - Moving between pages no longer flashes "Loading…" or glides back to the top: the next page replaces the current one and opens at its top at once.
   - Links in "On this page" no longer reload the article; they glide to the section.
@@ -90,4 +92,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Corrupted `README.md` (Git saw it as binary):** The file ended with a UTF-16LE fragment (`# dekagps`) and NUL bytes — an accidental PowerShell redirection artifact — which made Git classify the whole README as binary and hide it from diffs and review. The stray bytes were removed byte-precisely, so the README is valid UTF-8 and diffs as text again.
 
 ### Removed
+- **Documentation pages:** "What's new in OneGPS 7.10" and "System requirements for a stand-alone server" (source release notes and self-hosting requirements). The guide now has 572 pages in 11 sections.
 - **Archived documentation:** Removed guide versions 7.9, 7.8 and 7.7, their content/navigation/search modules and cached source pages, the historical release-note branch and duplicate API branch in 7.10, and the archive version controls. Removed 1 593 unreferenced images; 3 082 referenced guide screenshots remain (~72.5 MB).

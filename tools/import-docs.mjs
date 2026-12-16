@@ -73,7 +73,15 @@ const PRODUCT_HOSTS = [/^https?:\/\/(?:www\.)?pilot-gps\.(?:africa|com)(?:\/|$)/
 
 // The source timetable page still uses the report's former file name.
 const PAGE_ALIASES = new Map([['report-on-round-trip', 'report-on-timetable-adherence-']])
-const EXCLUDED_BRANCHES = new Set(['release-notes', 'working-with-api-requests'])
+// Pages (with their sub-pages) left out of the OneGPS guide: source release notes,
+// the API branch (replaced by /docs/api) and pages about the source vendor's own
+// releases and self-hosted servers.
+const EXCLUDED_BRANCHES = new Set([
+  'release-notes',
+  'working-with-api-requests',
+  'what-s-new-in-onegps-7-10',
+  'system-requirements-for-a-stand-alone-server'
+])
 const REPLACEMENT_ROUTES = new Map([['event-media-files', '/docs/api/v2#event-media-files']])
 
 const args = new Map(
