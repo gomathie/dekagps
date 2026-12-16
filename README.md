@@ -44,10 +44,14 @@ pre-filled `mailto:` fallback to `info@onegps.africa` rather than reporting a fa
 
 ## User Guide (`/docs`)
 
-The product documentation is part of the site: `/docs`, `/docs/7.10` and
-`/docs/7.10/:slug`. Version 7.10 is the only published guide, with 574 pages,
-688 local article references, search, a navigation tree, previous/next paging and printing.
-Older guide URLs redirect to an available 7.10 page or its overview.
+The product documentation is part of the site: `/docs` and `/docs/:slug`. It has
+521 pages, 613 local article references, search, a navigation tree, previous/next paging and printing.
+The URLs carry no version; old `/docs/7.10/...` links redirect to the same page.
+
+OneGPS is white-label, so the guide contains only what OneGPS offers. To keep a source page
+out of every future import, add its slug to `EXCLUDED_BRANCHES` in `tools/import-docs.mjs`
+(the page and its children); to remove a passage or a mention inside a kept page, add a
+`CONTENT_RULES` entry. A rule that no longer matches stops the import, so changes in the source are noticed.
 
 The structured API reference is available separately at `/docs/api` (NextGen v3),
 `/docs/api/v3` and `/docs/api/v2`. It includes 96 v3 endpoints and 74 v2 endpoints,

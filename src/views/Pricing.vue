@@ -31,7 +31,7 @@ const isAnnual = ref(false);
             <h3>Basic</h3>
             <p class="plan-desc">Standard Tracking</p>
             <div class="price">
-              <span class="currency">$</span><span class="amount">{{ isAnnual ? '12' : '15' }}</span><span class="period">/ vehicle / mo</span>
+              <span class="currency">GHC</span><span class="amount">{{ isAnnual ? '145' : '180' }}</span><span class="period">/ vehicle / mo</span>
             </div>
             <p class="small-text text-center" style="margin-bottom: 2rem;">Ideal for individual vehicles & small delivery vans</p>
             <ul>
@@ -51,7 +51,7 @@ const isAnnual = ref(false);
             <h3>Standard</h3>
             <p class="plan-desc highlight">Fleet & Fuel Control</p>
             <div class="price">
-              <span class="currency">$</span><span class="amount">{{ isAnnual ? '20' : '25' }}</span><span class="period">/ vehicle / mo</span>
+              <span class="currency">GHC</span><span class="amount">{{ isAnnual ? '240' : '300' }}</span><span class="period">/ vehicle / mo</span>
             </div>
             <p class="small-text text-center" style="margin-bottom: 2rem;">Recommended for commercial fleets & logistics trucks</p>
             <ul>
@@ -72,7 +72,7 @@ const isAnnual = ref(false);
             <h3>Premium</h3>
             <p class="plan-desc">Enterprise & AI Video</p>
             <div class="price">
-              <span class="currency">$</span><span class="amount">{{ isAnnual ? '36' : '45' }}</span><span class="period">/ vehicle / mo</span>
+              <span class="currency">GHC</span><span class="amount">{{ isAnnual ? '430' : '540' }}</span><span class="period">/ vehicle / mo</span>
             </div>
             <p class="small-text text-center" style="margin-bottom: 2rem;">For heavy equipment, corporate fleets & enterprise transport</p>
             <ul>
@@ -97,21 +97,36 @@ const isAnnual = ref(false);
         <h2>Hardware & Add-On Services</h2>
         <p class="subtitle">All plans include standard GSM connectivity, cloud storage, and platform maintenance.</p>
         
-        <div class="grid-3" style="margin-top: 3rem;">
+        <h3 class="hardware-group">Tracking &amp; sensors</h3>
+        <div class="grid-2">
           <div class="hardware-card">
-            <h3>GPS Hardware Trackers</h3>
-            <p class="price-text highlight">From GHC 450 <span class="small-text">one-time</span></p>
+            <h4>GPS Hardware Trackers</h4>
+            <p class="price-text highlight">From GHC 690 <span class="small-text">one-time</span></p>
             <p class="small-text">High-precision Teltonika 4G tracking devices with internal backup battery and tamper alerts.</p>
           </div>
           <div class="hardware-card">
-            <h3>Digital Fuel Sensors</h3>
-            <p class="price-text highlight">From GHC 850 <span class="small-text">one-time</span></p>
+            <h4>Digital Fuel Sensors</h4>
+            <p class="price-text highlight">From GHC 1,500 <span class="small-text">one-time</span></p>
             <p class="small-text">High-accuracy capacitive level sensors with ±1% calibration for fuel theft detection.</p>
           </div>
+        </div>
+
+        <h3 class="hardware-group">Dashcams &amp; video telematics</h3>
+        <div class="grid-3">
           <div class="hardware-card">
-            <h3>AI Dual Dashcam</h3>
-            <p class="price-text highlight">From GHC 1,200 <span class="small-text">one-time</span></p>
-            <p class="small-text">Forward-facing & driver-facing HD video monitoring with ADAS driver distraction warnings.</p>
+            <h4>2-Channel Dashcam</h4>
+            <p class="price-text highlight">GHC 1,550 <span class="small-text">one-time</span></p>
+            <p class="small-text">Road-facing and cabin cameras for incident evidence on cars and vans, viewed in the OneGPS platform.</p>
+          </div>
+          <div class="hardware-card">
+            <h4>3-Channel AI Dashcam</h4>
+            <p class="price-text highlight">GHC 1,950 <span class="small-text">one-time</span></p>
+            <p class="small-text">Three camera views with AI driver monitoring and ADAS alerts for distraction and fatigue.</p>
+          </div>
+          <div class="hardware-card">
+            <h4>4-Channel AI Mobile DVR</h4>
+            <p class="price-text highlight">GHC 5,900 <span class="small-text">one-time</span></p>
+            <p class="small-text">Up to four cameras with AI alerts for trucks, buses and heavy equipment that need full-vehicle coverage.</p>
           </div>
         </div>
       </div>
@@ -299,6 +314,9 @@ input:checked + .slider:before {
   font-size: 1.2rem;
   color: var(--text-muted);
 }
+.currency {
+  margin-right: 0.35rem;
+}
 .period {
   font-size: 0.9rem;
 }
@@ -336,6 +354,15 @@ ul li {
 .grid-3 {
   gap: 2rem;
 }
+.hardware-group {
+  margin: 3rem 0 1.5rem;
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+}
+.hardware-card h4 {
+  font-size: 1.25rem;
+  color: var(--text-primary);
+}
 .hardware-card {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
@@ -347,6 +374,9 @@ ul li {
   font-size: 1.25rem;
   font-weight: bold;
   margin: 1rem 0;
+}
+.price-text .small-text {
+  white-space: nowrap;
 }
 .faq-grid {
   display: grid;

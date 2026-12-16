@@ -837,6 +837,74 @@ Frame captures 80 ms / 300 ms / 1 s after a sidebar click from mid-article; grep
 - `npm run check:docs` passes (572 pages, 664 article links); `npm run build` passes.
 - Screenshots of the sidebar, a docs note and the Telematics quote card checked.
 
+**Date:** 2026-12-16
+
+**Agent Action:** Documentation: removed pages for features OneGPS does not offer, removed the version from URLs, fixed oversized phone screenshots.
+
+**What was done:**
+- `EXCLUDED_BRANCHES` in `tools/import-docs.mjs` gained fuel-3, qr-code, rebranding, onegps-guarda, onegps-driver, onegps-tracker, telegram-bot, onegps-task-manager, ptm and garbage-collection-module.
+- New `CONTENT_RULES` map (applied in `collectPage` after `groupBullets`) removes passages, list items, table rows or phrases inside kept pages (mobile-applications, configuration, modules-2, report builder pages, settings-5 and others). Every rule must match or the page fails, so source changes are noticed. The "On this page" list keeps only headings that remain.
+- Kept on purpose: Telegram as a notification delivery channel, the RFID garbage collection tracking report, and the OneGPS Mobile "What's new" page.
+- URLs: `docsPath(slug, anchor)` builds `/docs/:slug`; the router redirects `/docs/:version(\\d+\\.\\d+)/:slug?` to the unversioned URL with hash and query. The version label, version breadcrumb and version props were removed from Docs.vue, DocsArticle, DocsSidebar; DocsSearch and the loaders still take the version internally.
+- Phone screenshots (`DocsBlocks.vue`): `.docs-figure__trigger` and its img were `width: 100%`, which stretched 253 px phone screens to the 760 px column. Images are now never wider than their natural size. Image blocks are rendered as figure groups; consecutive portrait screenshots (h > 1.3 w) form one group laid out as a wrapping row of 230 px figures. The lightbox is unchanged.
+
+**Files changed:**
+- `tools/import-docs.mjs`, `tools/check-docs.mjs`, `src/docs/**` (regenerated, 0 network requests)
+- `src/router/index.js`, `src/docs/registry.js`, `src/views/Docs.vue`
+- `src/components/docs/{DocsArticle,DocsSidebar,DocsSearch,DocsInline,DocsBlocks}.vue`
+- `README.md`, `IMPLEMENTATION_PLAN.md`, `CHANGELOG.md`, `agents.md`
+
+**Why:**
+OneGPS is white-label and publishes only what it offers; the version number added nothing for readers; phone screenshots filled more than a screen each.
+
+**Method:**
+Generator-level exclusion and content rules, so future imports stay clean. Fixed the image sizing rule at its source rather than per page.
+
+**Verification:**
+- `npm run check:docs`: 521 pages, 613 article links, 8 rendered pages. `npm run build` passes.
+- Sweep of generated content: no Guarda, Tracker app, Driver app, PTM, Task Manager or rebranding mentions.
+- Headless Chrome: `/docs/7.10/top-panel#notifications` lands on `/docs/top-panel#notifications`; on /docs/how-to-add-an-object-2 phone screenshots render at 228 px; on /docs/how-to-use-the-map pairs sit side by side at 1440 px and wrap at 390 px with no horizontal overflow.
+
+**Date:** 2026-12-16
+
+**Agent Action:** Converted the Pricing page plans from USD to Ghana cedis.
+
+**What was done:**
+- Plan prices in `src/views/Pricing.vue` now show GHC 180 / 300 / 540 monthly and GHC 145 / 240 / 430 annually (was USD 15 / 25 / 45 and 12 / 20 / 36). Hardware prices were already in GHC.
+- `.currency` gets a small right margin for the three-letter code. The /pricing meta description in `src/router/index.js` says "from GHC 180".
+
+**Files changed:**
+- `src/views/Pricing.vue`, `src/router/index.js`, `CHANGELOG.md`, `agents.md`
+
+**Why:**
+Requested by the user; the hardware section already used GHC, so the page mixed currencies.
+
+**Method:**
+Bank of Ghana interbank mid-rate of about GH¢11.90 per USD (15 Dec 2026), rounded to the nearest GHC 5-10; annual prices keep the 20% discount. Re-check the rate before future price changes; the cedi moves.
+
+**Verification:**
+- Headless Chrome at 1440 px and 390 px: prices on one line, no horizontal overflow. `npm run build` passes.
+
+**Date:** 2026-12-16
+
+**Agent Action:** Added three dashcams to the Pricing page hardware section.
+
+**What was done:**
+- Replaced the "AI Dual Dashcam, from GHC 1,200" card with three cards: 2-Channel Dashcam GHC 1,550, 3-Channel AI Dashcam GHC 1,950, 4-Channel AI Mobile DVR GHC 5,900, all one-time. Prices match a local market reference chosen by the user; GPS trackers were then set to from GHC 690 (was 450) and digital fuel sensors to from GHC 1,500 (was 850), as given by the user.
+- The section now has two groups (`.hardware-group` h3 titles, card titles as h4): Tracking & sensors (`grid-2`) and Dashcams & video telematics (`grid-3`). The "one-time" label does not wrap.
+
+**Files changed:**
+- `src/views/Pricing.vue`, `CHANGELOG.md`, `agents.md`
+
+**Why:**
+Requested by the user, to list the dashcam range with set prices.
+
+**Method:**
+Reused the existing `.hardware-card`, `.price-text` and global grid classes; descriptions state camera count and use only, without model numbers.
+
+**Verification:**
+- Headless Chrome at 1440, 820 and 390 px: cards 3/3/1 per row for dashcams, no horizontal overflow. `npm run build` passes.
+
 ## Standing Instructions for ALL Future Agents
 
 > **READ THIS BEFORE MAKING ANY CHANGES.**

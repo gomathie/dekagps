@@ -159,16 +159,16 @@ Mirrored images live in `public/docs-assets/images/` and are referenced by absol
 ### D7 — Routing and metadata
 
 ```
-/docs                 → version overview (defaults to the current version)
-/docs/:version        → version overview
-/docs/:version/:slug  → one guide page
+/docs                       → overview
+/docs/:slug                 → one guide page
+/docs/7.10[/:slug]          → redirect to the unversioned URL
 ```
 
-The guide routes (`/docs`, `/docs/:version`, `/docs/:version/:slug`) use one view, while the structured API portal has `/docs/api`, `/docs/api/v2` and `/docs/api/v3`. API routes use a standalone reference layout with its own responsive sidebar, version switcher, endpoint search and code examples, while linking back to the OneGPS site and User Guide.
+The guide routes (`/docs`, `/docs/:slug`) use one view, while the structured API portal has `/docs/api`, `/docs/api/v2` and `/docs/api/v3`. API routes use a standalone reference layout with its own responsive sidebar, version switcher, endpoint search and code examples, while linking back to the OneGPS site and User Guide.
 
-### D8 — Removed-version URLs resolve to 7.10
+### D8 — Unversioned URLs
 
-Only 7.10 is available, so the selector and archive overview cards were removed. Visiting an unsupported version URL redirects to the same slug in 7.10 when it exists, or to the 7.10 overview otherwise. The importer rejects requests for removed versions and rebuilds the page map without their entries.
+Only 7.10 is published, so the version was removed from URLs and the reader UI (2026-12-16). Any `/docs/<major>.<minor>/:slug` URL redirects to `/docs/:slug` with its hash and query. The data files still carry the version internally. The importer rejects requests for removed versions and rebuilds the page map without their entries.
 
 ### D9 — Print
 

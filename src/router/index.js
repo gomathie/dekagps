@@ -269,7 +269,7 @@ const routes = [
     meta: {
       title: 'Pricing',
       description:
-        'Transparent OneGPS pricing from $15 per vehicle per month, with monthly or annual billing, hardware options and volume pricing for larger fleets.'
+        'Transparent OneGPS pricing from GHC 180 per vehicle per month, with monthly or annual billing, hardware options and volume pricing for larger fleets.'
     }
   },
   {
