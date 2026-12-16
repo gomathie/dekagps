@@ -710,6 +710,30 @@ Automated audit (page width, button size and wrapping, tap targets) of 24 routes
 - Menu panel covers the viewport immediately after scrolling; Escape and scroll lock checked.
 - `npm run build` passes.
 
+**Date:** 2026-12-16
+
+**Agent Action:** Renamed the User Guide to Documentation, removed API Reference from the Resources menu, and added a way back from the API pages.
+
+**What was done:**
+- Visible label "User Guide" became "Documentation": `Navbar.vue`, `Footer.vue`, `Docs.vue` (h1, tab, breadcrumb via `sectionLabel`, search scope label, overview heading), `DocsArticle.vue` default, `DocsSidebar.vue` aria-label, route meta titles and descriptions in `src/router/index.js`.
+- Removed the API Reference entry from the navbar Resources dropdown. The API stays linked from the Documentation tabs and the footer.
+- `ApiContent.vue`: a "Back to documentation" link (Lucide ArrowLeft, 44 px tap height) above the API title, visible on desktop and phones.
+- Route paths (`/docs`, `/docs/api`) are unchanged.
+
+**Files changed:**
+- `src/components/Navbar.vue`, `src/components/Footer.vue`, `src/views/Docs.vue`, `src/components/docs/DocsArticle.vue`, `src/components/docs/DocsSidebar.vue`, `src/components/api/ApiContent.vue`, `src/router/index.js`
+- `CHANGELOG.md`, `agents.md`
+
+**Why:**
+Requested by the user. The API pages had no route back to the guide since the standalone API header was removed (`src/components/api/ApiNavbar.vue` is no longer imported anywhere).
+
+**Method:**
+Changed labels only, so URLs, bookmarks and the docs data stay valid. The back link sits in the API content header rather than the sidebar, so one link serves desktop and the phone layout.
+
+**Verification:**
+- `npm run check:docs` passes; `npm run build` passes.
+- Headless Chrome: the dropdown lists Documentation, Blog, FAQ, Technical Support, Privacy Policy; the back link navigates from /docs/api/v3 to /docs (title "Documentation | OneGPS"); screenshots at 1440 px and 390 px.
+
 ## Standing Instructions for ALL Future Agents
 
 > **READ THIS BEFORE MAKING ANY CHANGES.**

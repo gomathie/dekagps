@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Print support for the guide:** `@media print` rules in `src/style.css` replace the reference's separate print pages with clean black-on-white output (chrome, sidebar and pager hidden, figures and table rows kept off page boundaries).
 
 ### Changed
+- **Documentation naming:** the User Guide is now called Documentation in the navbar, footer, page heading, tabs, breadcrumbs, search and page titles. API Reference was removed from the Resources menu; it stays reachable from the Documentation tabs and the footer. The API pages have a "Back to documentation" link above the title.
 - **Navigation on tablets and phones:** below 1024 px the navbar switches to the menu button (it used to squeeze the links and wrap "Book a Demo" onto three lines at tablet widths). The menu now covers the full screen, includes Contact and Book a Demo, closes with Escape, and stops the page behind it from scrolling.
 - **Images:** the clip-art on Perfect Fit and Technical Support and the blank-tablet photo on Contact were replaced with project photos. The Contact page icons are now matching gold line icons.
 - **Grid layouts:** card grids on service pages, Pricing and Smart Farming no longer leave one card alone on a row at tablet widths. Pricing plans stack in one centred column below 1024 px.
