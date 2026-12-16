@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Print support for the guide:** `@media print` rules in `src/style.css` replace the reference's separate print pages with clean black-on-white output (chrome, sidebar and pager hidden, figures and table rows kept off page boundaries).
 
 ### Changed
+- **Book a Demo page:** new photo beside the form (a live in-car map and speed display; Brecht Denil, Unsplash License). The header no longer repeats the form heading: it now says what the demo covers.
+- **Buttons:** outline and secondary buttons now have the same rounded corners as the primary button, and their text is centered. A large outline button is now the same height as a large primary button. The pricing cards use outline buttons instead of underlined links.
 - **Homepage redesign:**
   - **Hero:** a two-column layout. The copy sits next to an illustrative live fleet view: a unit list, and a city map with named roads, a coastline and a depot geofence. Vehicles drive along the roads and turn with them (GSAP MotionPath). The selected unit leaves a route trail, and its detail card (speed, fuel, ignition, odometer) and the event feed update live. With reduced motion the scene stays still.
   - **Stats band:** replaces the generic proof strip, using figures the site already states (15+ years, 24/7 support, 5 support languages, 170 documented API endpoints).
@@ -53,6 +55,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Contact Form Honesty:** The form used to switch to a "request captured" success state without sending anything. It now only reports success after an accepted HTTP response; otherwise it explains the failure and offers the email fallback. The `:disabled` state of `.btn-primary` and link styling inside `.form-error` were added to `src/style.css` to support this.
 
 ### Fixed
+- **Request forms:** the intro text under the form heading had no space before the first field (Book a Demo and Contact). The spacing rule targeted a direct child of the panel, but the intro sits inside the form.
+- **Service and industry pages on phones:** the hero and content sections kept two columns on phones, so the text was squeezed, images were thumbnails and the hero button wrapped onto two lines. The seven split-layout pages now stack to one column below 768 px. The Pricing and Industries headers are now centered on wide screens.
+- **Tap targets on phones:** the menu button, docs print button, vehicle-leasing tabs and API tabs, copy and close buttons are now at least 44 px, and the homepage "Explore solutions" link has a larger tap area.
 - **Homepage width on phones:** the page was 463 px wide on a 390 px screen. The Solutions grid kept two columns below 640 px, and hero map layers spilled out. Solutions now stacks to one column, and the hero scene is clipped inside its panel.
 - **Guide page margins on phones:** The article area had no side margins on narrow screens, because the layout's vertical padding rule also reset the container's horizontal padding.
 - **Guide lightbox:** The screenshot lightbox was declared once per content block instead of once per page, so several identical overlays could render together.

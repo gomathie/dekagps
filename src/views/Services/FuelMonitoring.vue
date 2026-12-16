@@ -9,7 +9,7 @@ import CTA from '../../components/CTA.vue';
         <div class="badge">FUEL MANAGEMENT</div>
         <h1>Fuel <span class="highlight-gradient">Monitoring</span></h1>
         <p class="subtitle">Monitor fuel usage for each vehicle in your fleet. Utilize fleet fuel tracking to lower expenses, decrease CO2 emissions, and encourage fuel-efficient practices!</p>
-        <router-link to="/book-a-demo" class="btn-primary btn-large" style="margin-top: 1rem; display: inline-block;">Get Started</router-link>
+        <router-link to="/book-a-demo" class="btn-primary btn-large">Get Started</router-link>
       </div>
       <div class="hero-visual">
          <img src="../../../images/real-time-fuel-monitoring.webp" alt="Fuel Monitoring" class="main-image">
@@ -216,5 +216,17 @@ import CTA from '../../components/CTA.vue';
 .check-icon {
   color: var(--accent-gold);
   font-weight: bold;
+}
+
+@media (max-width: 768px) {
+  .service-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding: 7rem 1.25rem 3rem;
+  }
+  .layout-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
 }
 </style>

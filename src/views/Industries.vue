@@ -9,7 +9,7 @@ import CTA from '../components/CTA.vue';
         <div class="badge">INDUSTRIES</div>
         <h1>Perfect Fit for <span class="highlight-gradient">Any Industry</span></h1>
         <p class="subtitle">Leverage advanced telematics, IoT sensors, and data analytics to streamline operations, ensure compliance, and maximize safety across diverse sectors.</p>
-        <router-link to="/book-a-demo" class="btn-primary btn-large" style="margin-top: 1rem; display: inline-block;">Get Started</router-link>
+        <router-link to="/book-a-demo" class="btn-primary btn-large">Get Started</router-link>
       </div>
     </header>
 

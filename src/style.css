@@ -129,6 +129,7 @@ a {
 .btn-outline {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   text-decoration: none;
   font-family: var(--font-heading);
@@ -136,7 +137,7 @@ a {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 1px;
-  border-radius: 2px;
+  border-radius: 8px;
   transition: var(--transition-normal);
   cursor: pointer;
   text-align: center;
@@ -207,6 +208,12 @@ a {
 .btn-large {
   padding: 15px 28px;
   font-size: 0.8rem;
+}
+
+/* Bordered buttons lose 2px of padding to the border so they match .btn-primary height. */
+.btn-secondary.btn-large,
+.btn-outline.btn-large {
+  padding: 13px 26px;
 }
 
 /* ─── LAYOUT ─── */
@@ -762,6 +769,14 @@ a {
   font-size: 1.05rem;
 }
 
+.service-hero .hero-content {
+  margin-inline: auto;
+}
+
+.service-hero .subtitle + .btn-primary {
+  margin-top: 2rem;
+}
+
 /* ─── GLASS CARDS ─── */
 .glass-card {
   background: var(--bg-card);
@@ -852,7 +867,9 @@ a {
   color: var(--text-primary);
   font-size: 1.5rem;
   cursor: pointer;
-  padding: 0.25rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
 }
 
 /* ─── RESPONSIVE ─── */
@@ -890,7 +907,9 @@ a {
   }
 
   .mobile-menu-toggle {
-    display: block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   h1 { font-size: 2rem; }
@@ -1264,7 +1283,7 @@ a {
   margin-bottom: 0.5rem;
 }
 
-.form-panel__body > p {
+.form-panel__body h2 + p {
   font-size: 0.9rem;
   margin-bottom: 1.75rem;
 }
@@ -1535,6 +1554,7 @@ textarea.form-control {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  min-height: 44px;
   padding: 0.7rem 1.15rem;
   border-radius: 100px;
   cursor: pointer;

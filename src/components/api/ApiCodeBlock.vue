@@ -106,6 +106,13 @@ const copyCode = async () => {
   transition: all 0.18s ease;
 }
 
+@media (max-width: 640px) {
+  .copy-btn {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+}
+
 .copy-btn:hover {
   background: rgba(255, 255, 255, 0.12);
   color: #ffffff;

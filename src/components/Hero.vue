@@ -317,6 +317,7 @@ onUnmounted(() => {
 }
 
 .btn-ghost {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -329,6 +330,13 @@ onUnmounted(() => {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   transition: var(--transition-fast);
+}
+
+/* Extends the tap area to 44px without moving the underline. */
+.btn-ghost::before {
+  content: "";
+  position: absolute;
+  inset: -10px -6px;
 }
 
 .btn-ghost:hover {

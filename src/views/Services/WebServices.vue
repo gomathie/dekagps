@@ -9,7 +9,7 @@ import CTA from '../../components/CTA.vue';
         <div class="badge">WEB SERVICES</div>
         <h1>Build, Launch, and Scale <span class="highlight-gradient">with Confidence</span></h1>
         <p class="subtitle">Custom web development, fast deployment, and secure, scalable solutions tailored to your business goals.</p>
-        <router-link to="/book-a-demo" class="btn-primary btn-large" style="margin-top: 1rem; display: inline-block;">Get Started</router-link>
+        <router-link to="/book-a-demo" class="btn-primary btn-large">Get Started</router-link>
       </div>
       <div class="hero-visual">
          <img src="../../../images/be-change-inspired-active-thunder-website.webp" alt="Web Services" class="main-image">
@@ -309,6 +309,15 @@ import CTA from '../../components/CTA.vue';
   font-weight: bold;
 }
 @media (max-width: 768px) {
+  .service-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding: 7rem 1.25rem 3rem;
+  }
+  .layout-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
   .dual-column {
     grid-template-columns: 1fr;
   }

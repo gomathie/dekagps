@@ -108,6 +108,7 @@ const target = (slug) => `/docs/${props.version.id}/${slug}`
   background: transparent;
   border: 1px solid var(--border-light);
   border-radius: var(--radius-sm);
+  min-height: 44px;
   padding: 0.5rem 0.9rem;
   color: var(--text-secondary);
   font-family: var(--font-heading);

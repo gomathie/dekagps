@@ -9,7 +9,7 @@ import CTA from '../../components/CTA.vue';
         <div class="badge">TRACKING</div>
         <h1>Real-Time Tracking <span class="highlight-gradient">Solutions</span></h1>
         <p class="subtitle">Real-time GPS tracking solutions for vehicles, assets, and personnel—engineered for control, efficiency, and security.</p>
-        <router-link to="/book-a-demo" class="btn-primary btn-large" style="margin-top: 1rem; display: inline-block;">Book a Demo</router-link>
+        <router-link to="/book-a-demo" class="btn-primary btn-large">Book a Demo</router-link>
       </div>
       <div class="hero-visual">
          <img src="../../../images/real-time-vehicle-tracking.webp" alt="Tracking Solutions" class="main-image">
@@ -307,6 +307,15 @@ import CTA from '../../components/CTA.vue';
   margin-top: 2px;
 }
 @media (max-width: 768px) {
+  .service-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding: 7rem 1.25rem 3rem;
+  }
+  .layout-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
   .dual-column {
     grid-template-columns: 1fr;
   }

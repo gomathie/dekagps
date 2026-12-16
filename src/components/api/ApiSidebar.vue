@@ -205,6 +205,11 @@ const filteredEndpoints = computed(() => {
   border-radius: 6px;
 }
 
+.close-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+
 .close-btn:hover {
   background: rgba(255, 255, 255, 0.06);
   color: var(--text-color);

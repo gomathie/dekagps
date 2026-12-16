@@ -282,6 +282,15 @@ const pythonCode = computed(() => {
 }
 
 @media (max-width: 640px) {
+  .tab-btn {
+    min-height: 44px;
+  }
+
+  .copy-url-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
   .title-row {
     flex-direction: column;
     align-items: flex-start;

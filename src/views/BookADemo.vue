@@ -1,5 +1,7 @@
 <script setup>
 import ContactForm from '../components/ContactForm.vue';
+// Photo: Brecht Denil on Unsplash (Unsplash License), https://unsplash.com/photos/H54mZnQua8k
+import demoVisual from '../../images/book-demo-in-car-telematics.webp';
 
 const expectations = [
   { title: 'Discovery call', desc: 'We map your fleet size, routes, pain points and the metrics you need to move.' },
@@ -26,9 +28,9 @@ const promises = [
             <span>/</span>
             <span>Book a Demo</span>
           </nav>
-          <span class="eyebrow">Book a demo</span>
+          <span class="eyebrow">Live product walkthrough</span>
           <h1>Book a Demo</h1>
-          <p class="subtitle">Fill out a request form to get started.</p>
+          <p class="subtitle">See live tracking, fuel monitoring and reporting on a fleet like yours, with an engineer on the call.</p>
         </div>
       </div>
     </section>
@@ -36,11 +38,15 @@ const promises = [
     <section class="section-pad">
       <div class="container">
         <ContactForm
-          heading="Fill out a request form to get started"
+          heading="Request your demo"
           intro="Tell us what you'd like to see and we'll tailor the demonstration to your fleet."
           button-label="Request My Demo"
           note="We'll confirm your slot by email or phone within one business day."
-        />
+        >
+          <template #visual>
+            <img :src="demoVisual" alt="Driver on a highway with a live map and speed readout on the in-car display" />
+          </template>
+        </ContactForm>
       </div>
     </section>
 

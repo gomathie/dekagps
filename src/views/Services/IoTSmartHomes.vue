@@ -9,7 +9,7 @@ import CTA from '../../components/CTA.vue';
         <div class="badge">SMART LIVING</div>
         <h1>IoT & Smart Home <span class="highlight-gradient">Solutions</span></h1>
         <p class="subtitle">Install smart sensors, cameras, and controllers. Advanced smart home security systems featuring real-time monitoring, remote access, and automated alerts.</p>
-        <router-link to="/book-a-demo" class="btn-primary btn-large" style="margin-top: 1rem; display: inline-block;">Request a Demo</router-link>
+        <router-link to="/book-a-demo" class="btn-primary btn-large">Request a Demo</router-link>
       </div>
       <div class="hero-visual">
          <img src="../../../images/Smart-Home-Interface.webp" alt="Smart Home" class="main-image">
@@ -303,6 +303,15 @@ cite {
   font-weight: bold;
 }
 @media (max-width: 768px) {
+  .service-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding: 7rem 1.25rem 3rem;
+  }
+  .layout-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
   .dual-column {
     grid-template-columns: 1fr;
   }

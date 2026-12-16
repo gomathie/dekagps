@@ -609,6 +609,56 @@ On article pages the content started below a large repeated header, each title a
 - Headless Chrome with CDP device emulation at 1440 px and 390 px: no horizontal overflow (390 of 390 px), vehicles move along the roads, and the unit card and event feed update.
 - With `prefers-reduced-motion: reduce`, the vehicles stay still on their roads and the trail is static.
 
+**Date:** 2026-12-16
+
+**Agent Action:** Fixed oversized-looking buttons and mobile layout across the site.
+
+**What was done:**
+- Seven views (Fleet Management, Fuel Monitoring, Driver Behavior, Tracking Solutions, IoT Smart Homes, Web Services, Smart Farming) define a scoped two-column `.service-hero` and `.layout-grid` with no phone rule, so on a 390 px screen the text was squeezed into a half column and the hero button wrapped to two lines (71 px tall). Each now stacks to one column in its 768 px media query.
+- Removed the inline `margin-top/display` styles from the hero buttons; `style.css` now spaces a button that follows the hero subtitle.
+- `.service-hero .hero-content` is centered: the global `.hero-content` max-width (600 px) left the Pricing and Industries headers off-center.
+- Shared button rules: `justify-content: center`, 8 px radius for outline/secondary buttons (they were 2 px beside 8 px primary buttons), equal height for bordered large buttons. Pricing cards use `btn-outline` instead of a full-width underlined `btn-ghost`.
+- Tap targets of at least 44 px on phones: menu toggle, docs print button, `.tab-btn`, API tab/copy/close buttons; the hero ghost link gets an invisible extended hit area.
+
+**Files changed:**
+- `src/style.css`, `src/components/Hero.vue`, `src/components/docs/DocsArticle.vue`, `src/components/api/ApiEndpoint.vue`, `src/components/api/ApiCodeBlock.vue`, `src/components/api/ApiSidebar.vue`
+- `src/views/Pricing.vue`, `src/views/Industries.vue`, `src/views/Industries/SmartFarming.vue`, `src/views/Services/{DriverBehavior,FleetManagement,FuelMonitoring,IoTSmartHomes,TrackingSolutions,WebServices}.vue`
+- `CHANGELOG.md`, `agents.md`
+
+**Why:**
+Buttons looked huge on phones because their containers never stacked; the buttons themselves were fine. Small tap targets and mismatched button shapes made the site feel unfinished.
+
+**Method:**
+Audited 24 routes in headless Chrome at 390 px and 1440 px (page width, button height, wrapped labels, tap size), traced each finding to its rule, and fixed it there. The service views each own a scoped copy of the hero layout, so the phone rule was added to each view rather than overridden globally (a global rule loses to scoped specificity).
+
+**Verification:**
+- Re-audit: no page wider than the screen at 390 or 1440 px; no wrapped button labels; no tap target under 40 px except the hero ghost link, whose extended hit area is 46 px. FAQ accordion rows are tall only because the questions wrap.
+- Screenshots of /fleet-management (390 px) and /pricing (1440 px) checked.
+- `npm run build` passes.
+
+**Date:** 2026-12-16
+
+**Agent Action:** Fixed the Book a Demo page and replaced its photo.
+
+**What was done:**
+- Downloaded a free photo from Unsplash (Brecht Denil, ID H54mZnQua8k, Unsplash License: commercial use, no attribution required) to `images/book-demo-in-car-telematics.webp` (1000 px, WebP, 121 KB). It is passed through ContactForm's existing `visual` slot, so the Contact page keeps its own image.
+- Hero copy: the eyebrow repeated the h1 and the subtitle repeated the form heading. The eyebrow is now "Live product walkthrough", the subtitle describes the demo, and the form heading is "Request your demo".
+- `.form-panel__body > p` never matched the form intro, which sits inside `<form>`; the selector is now `.form-panel__body h2 + p`.
+
+**Files changed:**
+- `src/views/BookADemo.vue`, `src/style.css`, `images/book-demo-in-car-telematics.webp` (new)
+- `CHANGELOG.md`, `agents.md`
+
+**Why:**
+The old photo (a blank tablet on a desk) did not show tracking, and the page repeated the same line three times.
+
+**Method:**
+Compared free (non-Unsplash+) candidates from Unsplash's gps-tracking, fleet-management and asset-tracking results, previewed three, and chose the portrait shot of a live map and speed display because it fits the tall form panel. Imported it as a Vite asset so the build hashes it.
+
+**Verification:**
+- Screenshots at 1440 px and 390 px.
+- `npm run build` passes and emits the hashed image.
+
 ## Standing Instructions for ALL Future Agents
 
 > **READ THIS BEFORE MAKING ANY CHANGES.**

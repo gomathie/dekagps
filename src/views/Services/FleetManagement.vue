@@ -9,7 +9,7 @@ import CTA from '../../components/CTA.vue';
         <div class="badge">FLEET MANAGEMENT</div>
         <h1>Your Fleet's <span class="highlight-gradient">Efficiency and Safety</span></h1>
         <p class="subtitle">From real-time GPS tracking to AI-driven fuel analytics, OneGPS provides the end-to-end visibility you need to reduce operational costs, eliminate unscheduled downtime, and scale.</p>
-        <router-link to="/book-a-demo" class="btn-primary btn-large" style="margin-top: 1rem; display: inline-block;">Get Started</router-link>
+        <router-link to="/book-a-demo" class="btn-primary btn-large">Get Started</router-link>
       </div>
       <div class="hero-visual">
          <img src="../../../images/truck-vehicle-with-trailers-background_600x316.webp" alt="Fleet Management" class="main-image">
@@ -268,5 +268,17 @@ import CTA from '../../components/CTA.vue';
 }
 .tech-grid h3 {
   font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+  .service-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding: 7rem 1.25rem 3rem;
+  }
+  .layout-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
 }
 </style>

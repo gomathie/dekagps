@@ -43,7 +43,7 @@ const isAnnual = ref(false);
               <li><span class="check">✓</span> Daily Ignition & Mileage Reports</li>
               <li><span class="check">✓</span> Standard Email & Phone Support</li>
             </ul>
-            <router-link to="/book-a-demo" class="btn-ghost" style="width: 100%; text-align: center; margin-top: auto;">Get Started</router-link>
+            <router-link to="/book-a-demo" class="btn-outline" style="width: 100%; margin-top: auto;">Get Started</router-link>
           </div>
           
           <div class="pricing-card featured dark-card">
@@ -65,7 +65,7 @@ const isAnnual = ref(false);
               <li><span class="check">✓</span> REST API Access for ERP & Accounting Systems</li>
               <li><span class="check">✓</span> Priority Support (Phone & WhatsApp)</li>
             </ul>
-            <router-link to="/book-a-demo" class="btn-primary" style="width: 100%; text-align: center; margin-top: auto;">Choose Standard</router-link>
+            <router-link to="/book-a-demo" class="btn-primary" style="width: 100%; margin-top: auto;">Choose Standard</router-link>
           </div>
           
           <div class="pricing-card">
@@ -86,7 +86,7 @@ const isAnnual = ref(false);
               <li><span class="check">✓</span> Dedicated Account Manager & 99.9% SLA</li>
               <li><span class="check">✓</span> 24/7 Stolen Vehicle Recovery Priority Dispatch</li>
             </ul>
-            <router-link to="/contact" class="btn-ghost" style="width: 100%; text-align: center; margin-top: auto;">Contact Enterprise</router-link>
+            <router-link to="/contact" class="btn-outline" style="width: 100%; margin-top: auto;">Contact Enterprise</router-link>
           </div>
         </div>
       </div>

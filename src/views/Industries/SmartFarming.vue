@@ -9,7 +9,7 @@ import CTA from '../../components/CTA.vue';
         <div class="badge">AGRICULTURE</div>
         <h1>Smart Farming <span class="highlight-gradient">Solutions</span></h1>
         <p class="subtitle">A straightforward yet powerful solution for the agribusiness sector, enabling the management of field activities through telematics data.</p>
-        <router-link to="/book-a-demo" class="btn-primary btn-large" style="margin-top: 1rem; display: inline-block;">Request a Demo</router-link>
+        <router-link to="/book-a-demo" class="btn-primary btn-large">Request a Demo</router-link>
       </div>
       <div class="hero-visual">
          <img src="../../../images/tractor-agricultural-machine-cultivating-field-500x332-1.webp" alt="Smart Farming" class="main-image">
@@ -234,6 +234,15 @@ import CTA from '../../components/CTA.vue';
   margin-top: 2px;
 }
 @media (max-width: 768px) {
+  .service-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding: 7rem 1.25rem 3rem;
+  }
+  .layout-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
   .dual-column {
     grid-template-columns: 1fr;
   }
