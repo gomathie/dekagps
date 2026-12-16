@@ -17,6 +17,8 @@ import {
 import Hero from '../components/Hero.vue';
 import Solutions from '../components/Solutions.vue';
 import CTA from '../components/CTA.vue';
+import DashcamView from '../components/DashcamView.vue';
+import roadTrucksImage from '../../images/dashcam-road-trucks-ahead.webp';
 import industrialLogoFallback from '../../images/industrial-logo_logo2.webp';
 
 // Figures already stated on the site: About (15+ years), support hours (Mon–Sat, 8am–6pm), Why partner
@@ -90,6 +92,37 @@ const values = [
             <p>{{ reason.text }}</p>
           </article>
         </div>
+      </div>
+    </section>
+
+    <section class="section-pad section-tint" aria-labelledby="home-video-title">
+      <div class="container split">
+        <div v-reveal>
+          <p class="section-kicker">New · Video telematics</p>
+          <h2 id="home-video-title" class="section-title">See what your drivers see</h2>
+          <p class="lead">
+            AI dashcams add road and cabin video to OneGPS. Get an alert and a clip when there is a
+            collision risk, distraction or fatigue, with GPS position and speed on every frame.
+          </p>
+          <div class="hero-buttons" style="margin-top: 2rem;">
+            <router-link to="/video-telematics" class="btn-primary">Explore video telematics</router-link>
+            <router-link to="/pricing" class="btn-secondary">Dashcams from GHC 1,550</router-link>
+          </div>
+        </div>
+        <DashcamView
+          v-reveal
+          :src="roadTrucksImage"
+          alt="Road camera view of an oncoming truck in the vehicle's lane, marked as a forward collision risk"
+          channel="CH1 · Road"
+          time="2026-12-17 07:42:18"
+          coords="N 5.5502°  W 0.4174°"
+          :speed="68"
+          event="Forward collision risk"
+          :boxes="[
+            { x: 36.5, y: 54, w: 11.5, h: 25, label: 'Vehicle in lane' },
+            { x: 51.5, y: 56, w: 12, h: 23.5, tone: 'info' }
+          ]"
+        />
       </div>
     </section>
 

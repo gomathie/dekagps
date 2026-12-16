@@ -129,7 +129,7 @@ const isAnnual = ref(false);
             <p class="small-text">Up to four cameras with AI alerts for trucks, buses and heavy equipment that need full-vehicle coverage.</p>
           </div>
         </div>
-        <router-link to="/video-telematics" class="learn-more hardware-more">How video telematics works</router-link>
+        <router-link to="/video-telematics" class="learn-more hardware-more">How video telematics works →</router-link>
       </div>
     </section>
 

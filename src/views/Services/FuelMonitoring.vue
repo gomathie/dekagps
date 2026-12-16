@@ -51,7 +51,7 @@ const faqs = [
   {
     q: "What does fuel monitoring cost?",
     a: [
-      "Digital fuel sensors start from GHC 1,500 as a one-time purchase, installed by our technicians. Platform access follows the standard OneGPS plans on the pricing page."
+      "Digital fuel sensors start from GHC 1,500 as a one-time purchase, installed by our technicians. Fuel monitoring and drain alerts are included from the Standard plan."
     ]
   }
 ];

@@ -37,7 +37,7 @@ const faqs = [
   {
     q: "How does the system know who was driving?",
     a: [
-      "Drivers can be identified with an iButton key or RFID card read by the tracker, or by face on supported AI dashcams, so events are attributed to the right person."
+      "Drivers can be identified with an iButton key or RFID card read by the tracker, or by face on supported AI dashcams, so events are attributed to the right person. RFID and iButton identification are part of the Premium plan."
     ]
   },
   {
@@ -50,6 +50,12 @@ const faqs = [
     q: "Can I change what counts as a violation?",
     a: [
       "Yes. You set the thresholds and the penalty points for each rule, so scoring matches your company policy and vehicle types."
+    ]
+  },
+  {
+    q: "Which plan includes driver scoring?",
+    a: [
+      "Driver behavior scoring for harsh braking and speeding is included from the Standard plan, together with restricted-area and night-driving curfew alerts. See the pricing page for details."
     ]
   }
 ];

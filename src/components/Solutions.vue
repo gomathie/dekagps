@@ -37,8 +37,6 @@ import { ArrowUpRight, Fuel, Gauge, Home, PlugZap } from '@lucide/vue'
 .solution-index { color: rgba(255,255,255,0.42); font-family: var(--font-serif); font-size: 1.1rem; }
 .solution-card h3 { margin-bottom: 1rem; font-size: 1.15rem; line-height: 1.25; }
 .solution-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.65; margin-bottom: 2rem; flex-grow: 1; }
-.learn-more { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--accent-gold); font-weight: 600; text-decoration: none; font-size: 0.85rem; transition: gap 0.2s ease, color 0.2s ease; }
-.learn-more:hover { color: var(--primary-hover); gap: 0.65rem; }
 @media (max-width: 1000px) { .solutions-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) { .solutions-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 768px) { .solutions { padding: 5rem 1.25rem; } .solutions-heading { display: block; margin-bottom: 2.5rem; } .solutions-heading .subtitle { margin-top: 1rem; } .solution-card { min-height: 0; } }

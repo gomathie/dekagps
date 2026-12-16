@@ -325,10 +325,8 @@ onUnmounted(() => {
   border-bottom: 2px solid rgba(255, 255, 255, 0.85);
   color: #fff;
   font-family: var(--font-heading);
-  font-size: 0.82rem;
+  font-size: 0.9375rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   transition: var(--transition-fast);
 }
 

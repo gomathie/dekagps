@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- FAQ sections on Fleet Management, Fuel Monitoring, Tracking Solutions and Driver Behavior (shared `FaqAccordion`). Answers come from the documentation and match the plan contents on the Pricing page.
+- `DashcamView` component: a photo shown as a OneGPS camera frame (REC, channel, date/time, coordinates, speed, optional AI event and detection boxes). Used on the Video Telematics page (road, collision-risk and driver-identification frames) and in a new video telematics section on the home page. Photos from Unsplash (Unsplash License): `dashcam-road-trucks-ahead.webp` (5k68xh2BS3g, Sweder Breet), `dashcam-road-open-highway.webp` (4sjvWDKqAps, Angelo Casto), `dashcam-cabin-driver.webp` (o4yi2U-qcf0, Fortune Vieyra).
 - Video Telematics page (`/video-telematics`): problem-led sections, AI driver-monitoring and ADAS alerts, live and recorded video features, the three dashcam options with prices, a four-step setup, an FAQ and a CTA. Linked from the Services overview, the footer and the Pricing dashcam section. New photo `images/video-telematics-dashcam-road.webp` (Unsplash zdQgdpzIGFM, leoon liang, Unsplash License).
 - Shared `FaqAccordion` component, used by the FAQ page and the Video Telematics page.
 - **Screenshot white-labeling:** `tools/rebrand-images.mjs` (`npm run rebrand:docs-images`) scans the 3 082 User Guide screenshots, redraws the source logo as the OneGPS header logo, replaces the source product name with OneGPS (case and punctuation kept), and pixelates confidently read Russian text. Text is found with OCR (tesseract.js, English + Russian); edits are drawn by `tools/rebrand-images.ps1` (GDI+). Uncertain matches are left untouched and listed, with before/after crops, in a review report under `node_modules/.cache/docs-rebrand/`; low-confidence Russian text is listed as a screenshot retake list. Re-runs skip unchanged screenshots.
@@ -21,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Print support for the guide:** `@media print` rules in `src/style.css` replace the reference's separate print pages with clean black-on-white output (chrome, sidebar and pager hidden, figures and table rows kept off page boundaries).
 
 ### Changed
+- Buttons modernised site-wide in the shared rules: sentence-case labels at 15 px (16 px large), pill shape, solid gold primary with a soft hover ring, glass secondary, light gold outline, visible keyboard focus ring, press feedback. `.learn-more` links are sentence case with an underline on hover (the scoped copy in `Solutions.vue` was removed); tab pills and the hero text link follow the same style. New token `--accent-gold-hover`.
 - FAQ page uses the shared `FaqAccordion` component instead of its own accordion markup and state.
 - Home stats: values do not wrap, and use a smaller size on phones.
 - **Support hours:** the home page no longer promises 24/7 support; it shows Mon–Sat, 8am–6pm, matching Contact and Technical Support.

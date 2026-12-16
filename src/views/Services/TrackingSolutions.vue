@@ -51,13 +51,13 @@ const faqs = [
   {
     q: "How long is location history kept?",
     a: [
-      "By default, 365 days of history are available for reports and playback. Contact us if you need a longer period."
+      "It depends on your plan: 30 days on Basic, 90 days on Standard and 365 days on Premium. History covers trips, route playback and reports."
     ]
   },
   {
     q: "How do geofence alerts work?",
     a: [
-      "Draw a zone on the map, such as a depot, customer site or restricted area, and choose which vehicles it applies to. You are notified by e-mail, SMS or push notification when a vehicle enters or leaves it."
+      "Draw a zone on the map, such as a depot, customer site or restricted area, and choose which vehicles it applies to. You are notified by e-mail, SMS or push notification when a vehicle enters or leaves it. The Basic plan includes up to 10 zones; Standard and Premium are unlimited."
     ]
   },
   {

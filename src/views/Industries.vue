@@ -31,7 +31,7 @@ import CTA from '../components/CTA.vue';
             <div class="card-content">
               <h3>Transport & Logistics</h3>
               <p>Optimize routing, ensure strict regulatory compliance, monitor driver behavior, and secure your cargo in transit.</p>
-              <router-link to="/industries/perfect-fit" class="learn-more">Learn More →</router-link>
+              <router-link to="/industries/perfect-fit" class="learn-more">Learn more →</router-link>
             </div>
           </div>
           <div class="industry-card">
@@ -39,7 +39,7 @@ import CTA from '../components/CTA.vue';
             <div class="card-content">
               <h3>Construction</h3>
               <p>Protect heavy machinery with geofencing, track engine hours for maintenance, and monitor site productivity remotely.</p>
-              <router-link to="/industries/perfect-fit" class="learn-more">Learn More →</router-link>
+              <router-link to="/industries/perfect-fit" class="learn-more">Learn more →</router-link>
             </div>
           </div>
           <div class="industry-card">
@@ -47,7 +47,7 @@ import CTA from '../components/CTA.vue';
             <div class="card-content">
               <h3>Courier & Delivery</h3>
               <p>Achieve real-time dispatch visibility, optimize delivery routes, and provide accurate ETAs to end-customers.</p>
-              <router-link to="/industries/perfect-fit" class="learn-more">Learn More →</router-link>
+              <router-link to="/industries/perfect-fit" class="learn-more">Learn more →</router-link>
             </div>
           </div>
           <div class="industry-card">
@@ -55,7 +55,7 @@ import CTA from '../components/CTA.vue';
             <div class="card-content">
               <h3>Service Providers</h3>
               <p>Digitize field operations with live location tracking, digital dispatching, and automated mileage reporting.</p>
-              <router-link to="/industries/perfect-fit" class="learn-more">Learn More →</router-link>
+              <router-link to="/industries/perfect-fit" class="learn-more">Learn more →</router-link>
             </div>
           </div>
           <div class="industry-card">
@@ -63,7 +63,7 @@ import CTA from '../components/CTA.vue';
             <div class="card-content">
               <h3>Smart Farming</h3>
               <p>Deploy precision farming techniques using IoT environmental sensors and track exact tractor acreage.</p>
-              <router-link to="/industries/perfect-fit" class="learn-more">Learn More →</router-link>
+              <router-link to="/industries/perfect-fit" class="learn-more">Learn more →</router-link>
             </div>
           </div>
           <div class="industry-card">
@@ -71,7 +71,7 @@ import CTA from '../components/CTA.vue';
             <div class="card-content">
               <h3>Waste Management</h3>
               <p>Optimize collection routes, monitor PTO (Power Take-Off) events, and reduce operational carbon footprint.</p>
-              <router-link to="/industries/perfect-fit" class="learn-more">Learn More →</router-link>
+              <router-link to="/industries/perfect-fit" class="learn-more">Learn more →</router-link>
             </div>
           </div>
           <div class="industry-card">
@@ -79,7 +79,7 @@ import CTA from '../components/CTA.vue';
             <div class="card-content">
               <h3>Emergency Services</h3>
               <p>Ensure rapid incident response, optimize dispatch paths, and maintain strict driver safety protocols.</p>
-              <router-link to="/industries/perfect-fit" class="learn-more">Learn More →</router-link>
+              <router-link to="/industries/perfect-fit" class="learn-more">Learn more →</router-link>
             </div>
           </div>
           <div class="industry-card">
@@ -87,7 +87,7 @@ import CTA from '../components/CTA.vue';
             <div class="card-content">
               <h3>Pharmaceutical</h3>
               <p>Enforce cold chain integrity with live temperature/humidity monitoring and automated deviation alerts.</p>
-              <router-link to="/industries/perfect-fit" class="learn-more">Learn More →</router-link>
+              <router-link to="/industries/perfect-fit" class="learn-more">Learn more →</router-link>
             </div>
           </div>
           <div class="industry-card">
@@ -95,7 +95,7 @@ import CTA from '../components/CTA.vue';
             <div class="card-content">
               <h3>Oil & Gas</h3>
               <p>Secure hazardous cargo transports with live telemetry, valve monitoring, and strict driver vetting.</p>
-              <router-link to="/industries/perfect-fit" class="learn-more">Learn More →</router-link>
+              <router-link to="/industries/perfect-fit" class="learn-more">Learn more →</router-link>
             </div>
           </div>
         </div>

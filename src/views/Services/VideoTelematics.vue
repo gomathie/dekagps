@@ -5,7 +5,10 @@ import {
   Bell, Camera, Eye, FileVideo, Gavel, History, MonitorPlay, ScanFace,
   ShieldCheck, Smartphone, UserCheck, Wifi
 } from '@lucide/vue';
-import dashcamRoadImage from '../../../images/video-telematics-dashcam-road.webp';
+import DashcamView from '../../components/DashcamView.vue';
+import roadHighwayImage from '../../../images/dashcam-road-open-highway.webp';
+import roadTrucksImage from '../../../images/dashcam-road-trucks-ahead.webp';
+import cabinDriverImage from '../../../images/dashcam-cabin-driver.webp';
 
 const problems = [
   { icon: Gavel, title: 'Resolve disputed incidents', desc: 'When a collision or complaint is reported, review the road and cabin footage from that moment instead of relying on conflicting accounts.' },
@@ -104,7 +107,7 @@ const faqs = [
   {
     q: 'What does video telematics cost?',
     a: [
-      'Cameras are a one-time hardware purchase: GHC 1,550 for a 2-channel dashcam, GHC 1,950 for a 3-channel AI dashcam and GHC 5,900 for a 4-channel AI mobile DVR. Platform access follows the standard OneGPS plans.'
+      'Cameras are a one-time hardware purchase: GHC 1,550 for a 2-channel dashcam, GHC 1,950 for a 3-channel AI dashcam and GHC 5,900 for a 4-channel AI mobile DVR. Live video, AI alerts and event clips in the platform are part of the Premium plan.'
     ]
   }
 ];
@@ -151,9 +154,14 @@ const faqs = [
             <li>Live video and recorded history in the web platform and mobile app</li>
           </ul>
         </div>
-        <div class="split__media">
-          <img :src="dashcamRoadImage" alt="Dashcam mounted on a vehicle windshield, facing the highway" width="1200" height="798" loading="lazy" />
-        </div>
+        <DashcamView
+          :src="roadHighwayImage"
+          alt="Road-facing camera view of an open highway with the OneGPS video overlay"
+          channel="CH1 · Road"
+          time="2026-12-17 06:58:41"
+          coords="N 5.6142°  W 0.1987°"
+          :speed="84"
+        />
       </div>
     </section>
 
@@ -180,6 +188,38 @@ const faqs = [
           <h2>Alerts for the risks that cause accidents</h2>
           <p>AI cameras watch the driver and the road, and notify you when something needs attention.</p>
         </div>
+        <div class="grid-2 video-frames">
+          <figure v-reveal class="video-frame">
+            <DashcamView
+              :src="roadTrucksImage"
+              alt="Road camera view of an oncoming truck in the vehicle's lane, marked as a forward collision risk"
+              channel="CH1 · Road"
+              time="2026-12-17 07:42:18"
+              coords="N 5.5502°  W 0.4174°"
+              :speed="68"
+              event="Forward collision risk"
+              :boxes="[
+                { x: 36.5, y: 54, w: 11.5, h: 25, label: 'Vehicle in lane' },
+                { x: 51.5, y: 56, w: 12, h: 23.5, tone: 'info' }
+              ]"
+            />
+            <figcaption>ADAS: an alert and a saved clip when a collision risk is detected ahead.</figcaption>
+          </figure>
+          <figure v-reveal class="video-frame">
+            <DashcamView
+              :src="cabinDriverImage"
+              alt="Cabin camera view of a driver with a face detection box, marked as identified"
+              channel="CH2 · Cabin"
+              time="2026-12-17 07:42:18"
+              coords="N 5.5502°  W 0.4174°"
+              :speed="68"
+              event="Driver identified"
+              tone="ok"
+              :boxes="[{ x: 17, y: 15, w: 20.5, h: 37, label: 'Face ID' }]"
+            />
+            <figcaption>DMS: the cabin camera identifies the driver and watches for distraction and fatigue.</figcaption>
+          </figure>
+        </div>
         <div class="grid-2">
           <article v-reveal class="card">
             <h3>Driver monitoring (DMS)</h3>
@@ -195,7 +235,7 @@ const faqs = [
             <p style="margin-top: 1.25rem;">
               Every event appears in reports, so you can see trends by driver and vehicle.
             </p>
-            <router-link to="/driver-behavior" class="learn-more">Driver behavior scoring</router-link>
+            <router-link to="/driver-behavior" class="learn-more">Driver behavior scoring →</router-link>
           </article>
         </div>
       </div>
@@ -234,7 +274,7 @@ const faqs = [
         <p class="video-note">
           Already have a OneGPS tracker? A camera can be linked to the same vehicle: the tracker
           keeps supplying telemetry and the camera adds video.
-          <router-link to="/pricing" class="learn-more">All hardware prices</router-link>
+          <router-link to="/pricing" class="learn-more">All hardware prices →</router-link>
         </p>
       </div>
     </section>
@@ -268,6 +308,20 @@ const faqs = [
 </template>
 
 <style scoped>
+.video-frames {
+  margin-bottom: 2rem;
+}
+
+.video-frame {
+  margin: 0;
+}
+
+.video-frame figcaption {
+  margin-top: 0.85rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
 .video-price {
   font-family: var(--font-serif);
   font-size: 1.5rem;

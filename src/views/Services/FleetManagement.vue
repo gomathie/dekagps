@@ -36,7 +36,7 @@ const faqs = [
   {
     q: "Can maintenance be scheduled by kilometres, engine hours or date?",
     a: [
-      "Yes. Service intervals can be triggered by cumulative mileage, engine operating hours or calendar dates, and the usage type can be set as an account default and changed for each vehicle."
+      "Yes. Service intervals can be triggered by cumulative mileage, engine operating hours or calendar dates, and the usage type can be set as an account default and changed for each vehicle. Automated service reminders are included from the Standard plan."
     ]
   },
   {
@@ -60,13 +60,13 @@ const faqs = [
   {
     q: "Is CAN data available from every vehicle?",
     a: [
-      "In most cases, but it depends on the make, model and year and on the tracker used. Send us the vehicle details and we will confirm which data can be read."
+      "In most cases, but it depends on the make, model and year and on the tracker used. Send us the vehicle details and we will confirm which data can be read. CAN bus telemetry is part of the Premium plan."
     ]
   },
   {
     q: "Can I export data or connect it to other systems?",
     a: [
-      "Yes. Reports can be exported to spreadsheets, and the OneGPS REST API lets developers connect fleet data to ERP, accounting or BI systems."
+      "Yes. Reports can be exported to spreadsheets, and the OneGPS REST API lets developers connect fleet data to ERP, accounting or BI systems. API access is included from the Standard plan."
     ]
   }
 ];

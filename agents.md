@@ -1005,6 +1005,33 @@ Reused the shared page classes, `CTA`, Lucide icons and `v-reveal`. Extracted th
 - Headless Chrome at 1440, 820 and 390 px: no horizontal overflow, no broken images, one h1, 8 FAQ items; /faq still renders 10 items with the first open.
 - Full-page screenshots at 1440 and 390 px checked.
 
+**Date:** 2026-12-17
+
+**Agent Action:** Service-page FAQs, dashcam-view images for video telematics, and modernised buttons.
+
+**What was done:**
+- **FAQs:** `FaqAccordion` sections added before the CTA on Fleet Management (6), Fuel Monitoring (5), Tracking Solutions (7) and Driver Behavior (6). Answers use the 7.10 docs (fuel drain thresholds and return-line check, calibration tables, Eco Driving penalty points with violation address, history player, geofence alerts by e-mail/SMS/push, Android 10+/iOS 14+, supported tracker brands, Moto hours reports) and the Pricing page. Plan-dependent answers (history 30/90/365 days, geofence count, fuel, scoring, maintenance reminders, API, CAN bus, RFID/iButton, video) name the plan, so they cannot contradict Pricing.
+- **Dashcam views:** new `src/components/DashcamView.vue` overlays a photo with the fields the platform shows on video (REC, channel, date/time, coordinates, km/h) plus optional AI event chip and detection boxes (percent coordinates). Used on `/video-telematics` (CH1 road in the intro split; a collision-risk road frame and a driver-identification cabin frame above the alert cards) and in a new "See what your drivers see" section on the home page linking to `/video-telematics` and `/pricing`. Times and coordinates in the frames are illustrative.
+- A cabin photo that seemed to show phone use was checked full size: the object is sunglasses, so it was not used for a "phone use" label.
+- **Buttons:** the shared rules in `src/style.css` were rewritten instead of adding overrides: sentence case, 0.9375rem (1rem large), pill radius (matches `.tab-btn`), solid gold primary with a hover ring, glass `.btn-secondary` (backdrop blur), 1px gold `.btn-outline` with a tint on hover, `:focus-visible` ring, `:active` scale, no hover jump. Heights stay 40 px / 47 px, 44 px minimum on phones. `.learn-more` now matches the former Solutions-card link style (its scoped copy was removed), "Learn More →" became "Learn more →". `.tab-btn` and the hero `.btn-ghost` lost uppercase. New token `--accent-gold-hover: #f2b915`.
+
+**Files changed:**
+- `src/components/DashcamView.vue` (new), `images/dashcam-road-trucks-ahead.webp`, `images/dashcam-road-open-highway.webp`, `images/dashcam-cabin-driver.webp` (new)
+- `src/views/Services/{FleetManagement,FuelMonitoring,TrackingSolutions,DriverBehavior,VideoTelematics}.vue`, `src/views/Home.vue`, `src/views/Pricing.vue`, `src/views/Industries.vue`
+- `src/style.css`, `src/components/Hero.vue`, `src/components/Solutions.vue`
+- `CHANGELOG.md`, `agents.md`
+
+**Why:**
+Requested by the user: FAQs on the service pages for more content, dashcam-style imagery to promote video telematics, and modern buttons everywhere.
+
+**Method:**
+Reused `FaqAccordion`, `v-reveal` and the shared layout; one overlay component rather than edited image files, so labels stay text and the photos stay clean. Buttons fixed at the shared rule so every page and component changes together.
+
+**Verification:**
+- `npm run build` passes.
+- Overflow/button audit of 23 routes at 390 and 820 px: all OK (no overflow, no wrapped button labels, tap targets ≥ 44 px on phones).
+- Screenshots: Video Telematics frames and intro (1440 px), home video section (1440 and 390 px), Pricing cards and navbar buttons, Tracking Solutions FAQ.
+
 ## Standing Instructions for ALL Future Agents
 
 > **READ THIS BEFORE MAKING ANY CHANGES.**
