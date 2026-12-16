@@ -3,7 +3,7 @@
  * One page of the guide: heading, mini table of contents, content and the
  * previous/next pager.
  */
-import { computed } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import DocsBlocks from './DocsBlocks.vue'
 
 defineOptions({ name: 'DocsArticle' })
@@ -36,6 +36,48 @@ const sections = computed(() =>
 )
 
 const target = (slug) => `/docs/${props.version.id}/${slug}`
+
+/**
+ * Scroll-spy for the "On this page" list: the active entry is the last section
+ * heading that has scrolled past the sticky header.
+ */
+const activeId = ref('')
+const HEADER_OFFSET = 120
+let frame = 0
+
+function updateActive() {
+  frame = 0
+  let current = ''
+  for (const heading of sections.value) {
+    const element = document.getElementById(heading.id)
+    if (!element) continue
+    if (element.getBoundingClientRect().top - HEADER_OFFSET > 0) break
+    current = heading.id
+  }
+  activeId.value = current || sections.value[0]?.id || ''
+}
+
+function onScroll() {
+  if (!frame) frame = requestAnimationFrame(updateActive)
+}
+
+onMounted(() => {
+  window.addEventListener('scroll', onScroll, { passive: true })
+  updateActive()
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+  if (frame) cancelAnimationFrame(frame)
+})
+
+watch(
+  () => props.page,
+  async () => {
+    await nextTick()
+    updateActive()
+  }
+)
 </script>
 
 <template>
@@ -56,15 +98,23 @@ const target = (slug) => `/docs/${props.version.id}/${slug}`
     </header>
 
     <nav v-if="sections.length > 1" class="docs-onpage" aria-label="On this page">
-      <p class="docs-onpage__title">On this page</p>
-      <ul>
-        <li v-for="heading in sections" :key="heading.id" :class="`is-level-${heading.level}`">
-          <a :href="`#${heading.id}`">{{ heading.text }}</a>
-        </li>
-      </ul>
+      <div class="docs-onpage__inner">
+        <p class="docs-onpage__title">On this page</p>
+        <ul>
+          <li v-for="heading in sections" :key="heading.id" :class="`is-level-${heading.level}`">
+            <a
+              :href="`#${heading.id}`"
+              :class="{ 'is-active': heading.id === activeId }"
+              :aria-current="heading.id === activeId ? 'location' : undefined"
+            >{{ heading.text }}</a>
+          </li>
+        </ul>
+      </div>
     </nav>
 
-    <DocsBlocks :blocks="blocks" />
+    <div class="docs-article__body">
+      <DocsBlocks :blocks="blocks" />
+    </div>
 
     <nav class="docs-pager" :aria-label="`${sectionLabel} pages`">
       <router-link v-if="previous" :to="target(previous.slug)" class="docs-pager__link">
@@ -82,6 +132,56 @@ const target = (slug) => `/docs/${props.version.id}/${slug}`
 </template>
 
 <style scoped>
+/* Three-column reading layout on wide screens: the "On this page" list becomes a
+   sticky rail beside the text. Narrower, it sits above the text. */
+.docs-article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1280px) {
+  .docs-article {
+    grid-template-columns: minmax(0, 760px) 220px;
+    column-gap: 3rem;
+    justify-content: space-between;
+  }
+
+  .docs-article > * {
+    grid-column: 1;
+  }
+
+  .docs-article > .docs-onpage {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-self: stretch;
+    border: none;
+    background: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .docs-onpage__inner {
+    position: sticky;
+    top: 6.5rem;
+    max-height: calc(100vh - 8rem);
+    overflow-y: auto;
+    padding-left: 1rem;
+    border-left: 1px solid var(--border-light);
+  }
+
+  .docs-onpage ul {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0.1rem;
+  }
+
+  .docs-onpage a {
+    display: block;
+    padding: 0.3rem 0;
+    line-height: 1.4;
+  }
+}
+
 .docs-article__header {
   display: flex;
   flex-wrap: wrap;
@@ -153,7 +253,8 @@ const target = (slug) => `/docs/${props.version.id}/${slug}`
   font-size: 0.85rem;
 }
 
-.docs-onpage a:hover {
+.docs-onpage a:hover,
+.docs-onpage a.is-active {
   color: var(--accent-gold);
 }
 

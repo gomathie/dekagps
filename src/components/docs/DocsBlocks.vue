@@ -17,6 +17,25 @@ defineProps({
 
 const zoomed = ref(null)
 
+/**
+ * The source tool used tables for layout. A one-row, two-cell table whose first
+ * cell is empty held a note icon: it is a callout. A table whose rows all have a
+ * single cell only stacks content (a screenshot with its text). Only the rest
+ * are data tables.
+ */
+const isBlankCell = (cell) =>
+  cell.every((block) => block.t === 'p' && block.in.every((node) => node.t === 'text' && !(node.v || '').trim()))
+
+// Callout markers in the source screenshots are captioned "1.", "2." ... ; not worth showing.
+const hasCaption = (block) => Boolean(block.alt) && !/^\d+\.?$/.test(block.alt.trim())
+
+function tableKind(block) {
+  const [first] = block.rows
+  if (block.rows.length === 1 && first.length === 2 && isBlankCell(first[0])) return 'callout'
+  if (block.rows.every((row) => row.length === 1)) return 'stack'
+  return 'table'
+}
+
 function openImage(node) {
   zoomed.value = node
   document.body.style.overflow = 'hidden'
@@ -76,8 +95,17 @@ onBeforeUnmount(() => {
           decoding="async"
         />
       </button>
-      <figcaption v-if="block.alt">{{ block.alt }}</figcaption>
+      <figcaption v-if="hasCaption(block)">{{ block.alt }}</figcaption>
     </figure>
+
+    <aside v-else-if="block.t === 'table' && tableKind(block) === 'callout'" class="docs-callout">
+      <i class="fas fa-circle-info docs-callout__icon" aria-hidden="true"></i>
+      <div class="docs-callout__body"><DocsBlocks :blocks="block.rows[0][1]" /></div>
+    </aside>
+
+    <div v-else-if="block.t === 'table' && tableKind(block) === 'stack'" class="docs-stack">
+      <DocsBlocks v-for="(row, rowIndex) in block.rows" :key="rowIndex" :blocks="row[0]" />
+    </div>
 
     <div v-else-if="block.t === 'table'" class="docs-table-wrap">
       <table class="docs-table">
@@ -129,9 +157,12 @@ onBeforeUnmount(() => {
   scroll-margin-top: 7rem;
 }
 
+/* A rule above each section makes long pages easy to scan. */
 .docs-heading--2 {
   font-size: 1.6rem;
-  margin: 2.5rem 0 1rem;
+  margin: 3rem 0 1rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border-light);
 }
 
 .docs-heading--3 {
@@ -160,6 +191,7 @@ onBeforeUnmount(() => {
 
 .docs-p {
   color: var(--text-secondary);
+  font-size: 1.0625rem;
   line-height: 1.75;
   margin-bottom: 1.1rem;
 }
@@ -167,7 +199,16 @@ onBeforeUnmount(() => {
 .docs-list {
   margin: 0 0 1.25rem 1.25rem;
   color: var(--text-secondary);
-  line-height: 1.7;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+
+.docs-list li {
+  margin-bottom: 0.35rem;
+}
+
+.docs-list li::marker {
+  color: var(--accent-gold);
 }
 
 .docs-list ::v-deep(.docs-p) {
@@ -253,6 +294,36 @@ onBeforeUnmount(() => {
   font-size: 0.85rem;
   color: var(--accent-gold-light);
   margin-bottom: 1.5rem;
+}
+
+.docs-callout {
+  display: flex;
+  gap: 0.85rem;
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid rgba(230, 172, 3, 0.25);
+  border-left: 3px solid var(--accent-gold);
+  border-radius: var(--radius-md);
+  background: rgba(230, 172, 3, 0.06);
+}
+
+.docs-callout__icon {
+  flex: 0 0 auto;
+  margin-top: 0.3rem;
+  color: var(--accent-gold);
+}
+
+.docs-callout__body {
+  min-width: 0;
+}
+
+.docs-callout__body :deep(.docs-p:last-child),
+.docs-callout__body :deep(.docs-list:last-child) {
+  margin-bottom: 0;
+}
+
+.docs-stack {
+  margin: 1.5rem 0;
 }
 
 .docs-quote {

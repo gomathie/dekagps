@@ -734,6 +734,31 @@ Changed labels only, so URLs, bookmarks and the docs data stay valid. The back l
 - `npm run check:docs` passes; `npm run build` passes.
 - Headless Chrome: the dropdown lists Documentation, Blog, FAQ, Technical Support, Privacy Policy; the back link navigates from /docs/api/v3 to /docs (title "Documentation | OneGPS"); screenshots at 1440 px and 390 px.
 
+**Date:** 2026-12-16
+
+**Agent Action:** Made the Documentation pages easier to read and navigate.
+
+**What was done:**
+- Layout modelled on common documentation sites (page tree on the left, text column of about 760 px, "On this page" rail on the right). The rail appears at 1280 px and wider; below that it stays an inline box above the text, and below 992 px the page tree is the existing drawer.
+- Sticky sidebar fixed at its source: `position: sticky` moved from the inner box to the grid item `.docs-aside`, which had the same height as its child, so it never stuck.
+- `DocsArticle.vue`: scroll-spy (passive scroll listener, requestAnimationFrame) marks the current section in the rail with `aria-current="location"`.
+- `DocsBlocks.vue`: body text 17 px / 1.75; H2 sections get a top rule. Layout tables from the source are classified: a one-row table with an empty icon cell renders as an `<aside class="docs-callout">` (about 215 tables); single-cell-per-row tables render as plain stacked blocks (about 60); others stay data tables. Image captions that are only a number ("1.") are hidden.
+- `DocsSidebar.vue`: when the page changes, the sidebar box scrolls itself (not the page) so the current row is visible.
+
+**Files changed:**
+- `src/views/Docs.vue`, `src/components/docs/DocsArticle.vue`, `src/components/docs/DocsBlocks.vue`, `src/components/docs/DocsSidebar.vue`
+- `CHANGELOG.md`, `agents.md`
+
+**Why:**
+The user found the documentation hard to read and navigate. Lines ran the full width, the sidebar scrolled away, there was no sense of position within long pages, and source notes looked like broken tables.
+
+**Method:**
+Researched documentation layout patterns (three-column docs layout, 60-75 character line length, sticky TOC with active state, drawer on phones). Changed only the reader; the generated docs data is unchanged, so anchors, links and search keep working.
+
+**Verification:**
+- `npm run check:docs` passes (574 pages, 688 article links, 9 rendered pages); `npm run build` passes.
+- Headless Chrome on /docs/7.10/top-panel: 1440 px gives columns 760 px + 220 px, sidebar and rail stay sticky after scrolling, active entry follows the scroll; 1024 px and 820 px show the inline box with no overflow; 390 px screenshot checked.
+
 ## Standing Instructions for ALL Future Agents
 
 > **READ THIS BEFORE MAKING ANY CHANGES.**

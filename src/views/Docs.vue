@@ -234,7 +234,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             v-model="sidebarFilter"
             type="search"
             class="form-control docs-aside__filter"
-            placeholder="Filter guide pages…"
+            placeholder="Filter pages…"
             :aria-label="`Filter ${sectionLabel} pages`"
           />
           <DocsSidebar
@@ -255,7 +255,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           @click="isSidebarOpen = !isSidebarOpen"
         >
           <i class="fas fa-list" aria-hidden="true"></i>
-          {{ isSidebarOpen ? 'Close navigation' : 'Browse the guide' }}
+          {{ isSidebarOpen ? 'Close navigation' : 'Browse documentation' }}
         </button>
 
         <p v-if="isLoading" class="docs-state">Loading…</p>
@@ -321,6 +321,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 .docs {
   background: var(--bg-primary);
   min-height: 100vh;
+}
+
+/* Navigation, text and the "On this page" rail need more room than the
+   marketing pages' 1140px container. */
+.container {
+  max-width: 1400px;
 }
 
 .docs-hero {
@@ -400,26 +406,29 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 .docs-layout {
   display: grid;
-  grid-template-columns: 320px minmax(0, 1fr);
-  gap: 3rem;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 3.5rem;
   align-items: start;
   /* vertical only: the container's own side padding keeps phone margins */
   padding-top: 3rem;
   padding-bottom: 6rem;
 }
 
-.docs-aside__inner {
+/* Sticky belongs on the grid item: the inner box filled the aside exactly, so a
+   sticky inner element had no room to move and scrolled away with the page. */
+.docs-aside {
   position: sticky;
   top: 6rem;
+  align-self: start;
+}
+
+.docs-aside__inner {
   max-height: calc(100vh - 8rem);
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  padding: 1.25rem;
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-md);
-  background: var(--glass-bg);
-  backdrop-filter: blur(10px);
+  padding-right: 1.25rem;
+  border-right: 1px solid var(--border-light);
 }
 
 .docs-aside__inner :deep(.docs-sidebar) {
@@ -567,8 +576,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   }
 
   .docs-aside__inner {
-    position: static;
     max-height: none;
+    padding-right: 0;
+    border-right: none;
   }
 
   .docs-aside__toggle {
