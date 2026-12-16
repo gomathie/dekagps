@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Screenshot white-labeling:** `tools/rebrand-images.mjs` (`npm run rebrand:docs-images`) scans the 3 082 User Guide screenshots, redraws the source logo as the OneGPS header logo, replaces the source product name with OneGPS (case and punctuation kept), and pixelates confidently read Russian text. Text is found with OCR (tesseract.js, English + Russian); edits are drawn by `tools/rebrand-images.ps1` (GDI+). Uncertain matches are left untouched and listed, with before/after crops, in a review report under `node_modules/.cache/docs-rebrand/`; low-confidence Russian text is listed as a screenshot retake list. Re-runs skip unchanged screenshots.
 - **GSAP fleet hero animation:** Added GSAP-powered vehicle, truck, route, signal, and telemetry animations to the image-free homepage hero, with responsive positioning and reduced-motion handling.
 - **Standalone API portal:** Added `/docs/api`, `/docs/api/v2` and `/docs/api/v3` using the white-labeled API documentor layout, with 74 Standard API v2 endpoints, 96 NextGen API v3 endpoints, category navigation, endpoint search, parameter tables, copy controls and cURL/JavaScript/Python examples.
 - **API data pipeline:** Added `tools/import-api-reference.mjs` and `tools/check-api-reference.mjs`; imported endpoint data is normalized to `https://onegps.africa` and rejects source-brand text, placeholders and non-OneGPS hosts.
@@ -18,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Print support for the guide:** `@media print` rules in `src/style.css` replace the reference's separate print pages with clean black-on-white output (chrome, sidebar and pager hidden, figures and table rows kept off page boundaries).
 
 ### Changed
+- **Shared white-label rules:** The brand, URL and identifier replacement rules moved from `tools/import-docs.mjs` to `tools/white-label.mjs`, used by both the docs importer and the screenshot tool. New rules: source-domain e-mail addresses become `support@onegps.africa`, `pilot.*` hosts become `onegps.africa`, and PilotBot/PilotTracker become OneGPSBot/OneGPS Tracker.
 - **Hero realism pass:** Expanded the GSAP scene into a full map-style operations view with grid texture, road corridors, district labels, distributed fleet vehicles, telemetry, and fleet-status panels.
 - **Full-hero fleet motion:** Expanded the GSAP scene across the complete hero with six moving car/truck markers, full-width route traces, and distributed signal points instead of concentrating the animation on one side.
 - **Hero image removal:** Removed the homepage hero photography and kept the animated tracking layer on a clean OneGPS navy background.
@@ -46,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Contact Form Honesty:** The form used to switch to a "request captured" success state without sending anything. It now only reports success after an accepted HTTP response; otherwise it explains the failure and offers the email fallback. The `:disabled` state of `.btn-primary` and link styling inside `.form-error` were added to `src/style.css` to support this.
 
 ### Fixed
+- **Source branding in guide screenshots:** {SUMMARY}
 - **Residual source hostname in generated docs:** Added an importer rule for embedded `gps.naviafri.com` references inside code examples, regenerated the 7.10 output, and verified the public API/docs data contains no source-brand or placeholder tokens.
 - **In-article docs navigation:** Preserved linked headings, link-only paragraphs and references next to bullet markers. Section targets are resolved before list regrouping, and an outdated timetable report reference now points to its existing page. All 688 retained guide cross-references are local, with page/heading targets checked across the full guide; the API handoff uses the internal `/docs/api/v2` portal route.
 - **Docs external link leakage:** Removed generated outbound HTTP(S) links and source-vendor host references from the white-labeled User Guide, and added automated checks so they cannot return unnoticed.

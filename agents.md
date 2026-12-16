@@ -505,6 +505,42 @@ Copied the reference component structure into API-scoped Vue components, adapted
 **Why:** The prior motion was too minimal and abstract. A map-oriented operations view better represents real GPS fleet monitoring.
 **Method:** Built the scene from local CSS layers and GSAP motion using the existing Lucide vehicle icons, with responsive positioning and reduced-motion support. Verified the production build.
 
+**Date:** 2026-12-16
+
+**Agent Action:** White-labeled the User Guide screenshots (logos, source product name, Russian text).
+
+**What was done:**
+- Added `tools/rebrand-images.mjs` (`npm run rebrand:docs-images`). It scans every screenshot in `public/docs-assets/images`, finds the source logo by template matching and the source product name and Russian text by OCR (tesseract.js, English + Russian), and edits the files in place. Git is the backup.
+- Added `tools/rebrand-images.ps1` (GDI+, same pattern as `resize-images.ps1`), which draws the edits. The logo is redrawn as the site-header logo (gold badge, "One" navy, "GPS" gold). The product name becomes OneGPS in matching case, keeping punctuation; "Pilot Team" becomes "OneGPS Team". A stacked logo pin above a replaced word becomes the gold badge. Confident Russian words are pixelated.
+- Only confident matches are edited. Uncertain ones go to `node_modules/.cache/docs-rebrand/report.html` with before/after crops. Low-confidence Russian text is listed per screenshot as a retake list.
+- Russian words are read again with an English-only OCR model before pixelating. If that reading is a word the guide's English text uses ("Раде" -> "Page"), the text is English and is kept.
+- Moved the white-label rules from `tools/import-docs.mjs` to the new shared `tools/white-label.mjs`, so the importer and the screenshot tool use one rule set. Added rules: source-domain e-mail addresses become `support@onegps.africa`, `pilot.*` hosts become `onegps.africa`, and PilotBot/PilotTracker become OneGPSBot/OneGPS Tracker. The regenerated guide changes only `s@onegps.africa` to `support@onegps.africa`.
+- Added `jimp` and `tesseract.js` as devDependencies (image decoding and OCR; no equivalent existed in the project, and Windows OCR could not read 5–8 px UI text).
+
+**Files changed:**
+- `tools/rebrand-images.mjs`, `tools/rebrand-images.ps1`, `tools/white-label.mjs` (new)
+- `tools/import-docs.mjs`
+- `src/docs/content/7.10/chunk-018.js`, `src/docs/search/7.10.js`
+- `public/docs-assets/images/**` ({IMAGES} screenshots edited)
+- `package.json`, `package-lock.json`
+- `README.md`, `IMPLEMENTATION_PLAN.md`, `CHANGELOG.md`, `agents.md`
+
+**Why:**
+OneGPS is a white-label product. The guide screenshots came from the source vendor's documentation and showed its logo, its product name and Russian sample data, which clients must not see.
+
+**Method:**
+- Logo: blue-blob candidates scored by normalised cross-correlation against an embedded template, plus word-mark darkness and pin-shape tests.
+- Text: full-page OCR on an upscaled greyscale copy, cached per image hash. Uncertain product names are re-read from a close-up.
+- Work is split over up to 10 child processes, because image processing in JavaScript is limited to one thread per process.
+- Replacement text is sized from the measured ink of the original word. In prose, the rest of the line is shifted right to make room; table cells are never shifted.
+- `state.json` stores each screenshot's hash, so re-runs skip screenshots that have not changed.
+
+**Verification:**
+- Full run: {SUMMARY}
+- Spot-checked the edited logos, names and Russian text on contact sheets of before/after crops.
+- `npm run check:docs` and `npm run build`: {CHECKS}
+- After a fresh image import (`import:docs -- --fresh`), run `rebrand:docs-images` again; a normal import reuses the edited files.
+
 ## Standing Instructions for ALL Future Agents
 
 > **READ THIS BEFORE MAKING ANY CHANGES.**

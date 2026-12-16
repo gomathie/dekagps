@@ -138,7 +138,7 @@ URL-like tokens are still protected from the generic word pass, because applying
 
 `tools/check-docs.mjs` now enforces this rule by failing when generated docs contain outbound HTTP(S) `href` fields or source-vendor host references. The latest audit reports `0` outbound HTTP links and `0` source-vendor host references in `src/docs/**`.
 
-Screenshots still show the original product UI, including its logo and name. They are genuine product screenshots and cannot be re-rendered; that is the boundary of a text-level white-label.
+Screenshots are white-labeled separately by `tools/rebrand-images.mjs` (`npm run rebrand:docs-images`): the source logo is redrawn as the OneGPS header logo, the source product name is replaced with OneGPS, and confidently read Russian text is pixelated. Detection uses template matching (logo) and OCR (tesseract.js, English + Russian); pixels are edited in place by `tools/rebrand-images.ps1`. Uncertain matches are never edited: they are listed in `node_modules/.cache/docs-rebrand/report.html`, with low-confidence Russian text listed as screenshots to retake. The rest of the original product UI remains, because the screenshots are genuine and cannot be re-rendered.
 
 ### D4 — Content model: structured blocks, chunked per version (no new dependency)
 
@@ -210,7 +210,7 @@ Additional checks performed:
 ## Follow-ups (not defects)
 
 1. **Remaining browser coverage** — exhaustive keyboard focus order and print output have not been tested in a browser.
-2. **Screenshots** show the reference product UI and brand.
+2. **Screenshots** — logos, product names and confident Russian text are white-labeled (D3). Left for manual handling: the review items and the retake list in the rebrand report. After a fresh image import (`import:docs -- --fresh`), run `rebrand:docs-images` again.
 3. **Repository size** — 72.5 MB of retained screenshots. `IMAGE_MAX_WIDTH` / `IMAGE_JPEG_QUALITY` control future image imports.
 4. **Re-import prerequisites** — the upstream export must be reachable; the cached HTML under `node_modules/.cache/docs-import` is not committed. The generated output *is* committed, so an import is only needed when the source content changes. Image optimisation additionally requires Windows PowerShell (D1).
 5. **Recon leftovers** — `docs_contents.html`, `docs_home.html` and `drex_index.js` in the repository root are saved reference pages from Step 3. Nothing references them; they can be deleted.

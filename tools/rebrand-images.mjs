@@ -402,7 +402,8 @@ async function checkEnglish(eng, image, hit) {
     for (const { text, confidence, bbox } of words) {
       const box = { x: region.x + bbox.x0 / scale, y: region.y + bbox.y0 / scale, w: (bbox.x1 - bbox.x0) / scale, h: (bbox.y1 - bbox.y0) / scale }
       const word = text.toLowerCase().replace(/^[^a-z]+|[^a-z]+$/g, '')
-      if (overlaps(box, hit) && word.length >= 3 && vocabulary.has(word) && confidence >= 75) {
+      // the Latin word must span the hit: "Don" inside "Нахичевань-на-Дону" is not a reading of it
+      if (overlaps(box, hit) && box.w >= hit.w * 0.6 && word.length >= 3 && vocabulary.has(word) && confidence >= 75) {
         return { ...hit, action: 'review', detail: `${hit.detail}, reads as English "${text}" (${Math.round(confidence)}%)` }
       }
     }
