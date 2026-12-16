@@ -171,9 +171,9 @@ function blueComponents(bm) {
  * with blue UI buttons, so the word mark must also be dark and the blob round
  * (the corners of a pin's bounding box are not blue; checkboxes' are).
  */
-function detectLogos(bm, g) {
+function detectLogos(bm, g, components) {
   const found = []
-  for (const c of blueComponents(bm)) {
+  for (const c of components) {
     if (c.h < 7 || c.h > 120) continue
     const aspect = c.w / c.h
     if (aspect < 0.6 || aspect > 1.4 || c.n < 0.35 * c.w * c.h) continue
@@ -474,7 +474,23 @@ function freeRight(bm, box, bg) {
 
 const hex = (c) => '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('')
 
-function planEdits(bm, hits) {
+/**
+ * The pin of a stacked logo (login pages, the mobile app): a round blue blob
+ * centred above a replaced "Pilot" word. The word-level OCR edit replaces only
+ * the word, so the pin is turned into the OneGPS badge separately.
+ */
+function stackedPin(word, components) {
+  const centre = word.x + word.w / 2
+  return components.find((c) => {
+    const aspect = c.w / c.h
+    return aspect > 0.6 && aspect < 1.4 && c.n > 0.35 * c.w * c.h &&
+      c.h >= word.h * 1.2 && c.h <= word.h * 6 &&
+      Math.abs(c.x + c.w / 2 - centre) < word.w * 0.35 &&
+      c.y + c.h <= word.y + 1 && word.y - (c.y + c.h) < word.h * 2
+  })
+}
+
+function planEdits(bm, hits, components) {
   const ops = []
   for (const hit of hits) {
     if (hit.action !== 'edit') continue
@@ -490,6 +506,11 @@ function planEdits(bm, hits) {
         tx: ink.box.x, ty: ink.box.y, th: ink.box.h, maxW: maxW - (ink.box.x - hit.x),
         color: hex(ink.colour), bold: ink.bold, text: hit.replacement
       })
+      const pin = /^onegps$/i.test(hit.replacement) && stackedPin(hit, components)
+      if (pin) {
+        const box = { x: Math.max(0, pin.x - 1), y: Math.max(0, pin.y - 1), w: pin.w + 2, h: pin.h + 2 }
+        ops.push({ type: 'badge', ...box, bg: hex(ringColour(bm, box)) })
+      }
     } else if (hit.kind === 'cyrillic') ops.push({ type: 'pixelate', x: hit.x, y: hit.y, w: hit.w, h: hit.h })
   }
   return ops
@@ -563,8 +584,8 @@ function cyrillicSection(rows) {
   for (const r of rows) perFile.set(r.file, [...(perFile.get(r.file) ?? []), r])
   const sorted = [...perFile].sort((a, b) => b[1].length - a[1].length)
   return `
-    <h2>Low-confidence Cyrillic, not edited <small>(${rows.length} words in ${sorted.length} images)</small></h2>
-    <p>Mostly map labels and OCR noise. Images with many words are candidates for a new screenshot.</p>
+    <h2>Screenshots to retake: Cyrillic text left <small>(${rows.length} words in ${sorted.length} images)</small></h2>
+    <p>Low-confidence Cyrillic, not edited: mostly Russian map labels and demo data, plus some OCR noise. Worst first; these are the candidates for new screenshots on local maps.</p>
     ${sorted.length ? `<table><tr><th>Image</th><th>Words</th><th>Examples</th></tr>
     ${sorted.map(([file, list]) => `<tr><td><a href="${escapeHtml(list[0].url)}">${escapeHtml(file)}</a></td><td>${list.length}</td>
       <td>${escapeHtml(list.slice(0, 8).map((r) => r.detail.replace(/^OCR /, '')).join(', '))}</td></tr>`).join('')}</table>` : '<p>None.</p>'}`
@@ -617,12 +638,13 @@ async function scanFiles(files, onDone) {
       const g = { w: bm.width, h: bm.height, px: new Float32Array(bm.width * bm.height) }
       for (let p = 0; p < g.px.length; p++) g.px[p] = lum(bm.data, p * 4)
 
-      const hits = detectLogos(bm, g)
+      const components = blueComponents(bm)
+      const hits = detectLogos(bm, g, components)
       if (worker) {
         // OCR reads the logo's word mark too; the logo edit already covers it.
         for (const hit of await ocrImage(worker, image, hash)) if (!hits.some((h) => h.kind === 'logo' && overlaps(h, hit))) hits.push(hit)
       }
-      const ops = planEdits(bm, hits)
+      const ops = planEdits(bm, hits, components)
       let i = 0
       for (const hit of hits) {
         const id = `${file.replace(/\.[^.]+$/, '')}-${i++}`

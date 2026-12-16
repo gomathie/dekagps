@@ -12,6 +12,7 @@
 # x/y/w/h is the area painted over; tx/ty/th are the original letters' left
 # edge, top and cap height. `maxW` is how far the drawing may extend right of
 # x (logo) or tx (text) over plain background.
+#   { type: 'badge',    x, y, w, h, bg }   (the pin of a stacked logo)
 #   { type: 'pixelate', x, y, w, h }
 # The script rewrites each `file` in place (JPEG, `quality`), writes
 # "<name>|ok" or "<name>|error|<message>" per job to `results`, and writes
@@ -61,13 +62,8 @@ function Fill-Box($graphics, $op, $color) {
 # The site header logo (src/components/Navbar.vue): a gold rounded badge with
 # a navy "O", then "One" + gold "GPS". On the light app bar of the screenshots
 # "One" is drawn in navy instead of the header's white.
-function Draw-Logo($graphics, $op) {
-    Fill-Box $graphics $op ([System.Drawing.ColorTranslator]::FromHtml($op.bg))
-    $h = [single]$op.h
-    $side = [single]($h * 14 / 16)
-    $x = [single]$op.x + $h / 16
-    $y = [single]$op.y + ($h - $side) / 2
-
+# The gold "O" badge of the header logo, `$side` px square at ($x, $y).
+function Draw-Badge($graphics, [single]$x, [single]$y, [single]$side) {
     $radius = [single][Math]::Max(1, $side * 4 / 32)
     $path = New-Object System.Drawing.Drawing2D.GraphicsPath
     $d = $radius * 2
@@ -85,6 +81,16 @@ function Draw-Logo($graphics, $op) {
         $size = Get-TextSize $graphics 'O' $badgeFont
         Draw-Text $graphics 'O' $badgeFont $navy ($x + ($side - $size.Width) / 2) ($y + ($side - $size.Height) / 2)
     } finally { $badgeFont.Dispose() }
+}
+
+function Draw-Logo($graphics, $op) {
+    Fill-Box $graphics $op ([System.Drawing.ColorTranslator]::FromHtml($op.bg))
+    $h = [single]$op.h
+    $side = [single]($h * 14 / 16)
+    $x = [single]$op.x + $h / 16
+    $y = [single]$op.y + ($h - $side) / 2
+    Draw-Badge $graphics $x $y $side
+    $bold = [System.Drawing.FontStyle]::Bold
 
     # Word mark: as large as fits the remaining width, at most the header's
     # text/badge proportion (1.3rem text next to a 32 px badge).
@@ -182,6 +188,11 @@ foreach ($job in $data.jobs) {
                     switch ($op.type) {
                         'logo' { Draw-Logo $graphics $op }
                         'text' { Draw-Word $graphics $op }
+                        'badge' {
+                            Fill-Box $graphics $op ([System.Drawing.ColorTranslator]::FromHtml($op.bg))
+                            $side = [single]([Math]::Min($op.w, $op.h) - 2)
+                            Draw-Badge $graphics ([single]$op.x + ($op.w - $side) / 2) ([single]$op.y + ($op.h - $side) / 2) $side
+                        }
                         'pixelate' { }
                         default { throw "unknown op '$($op.type)'" }
                     }

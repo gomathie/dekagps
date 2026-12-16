@@ -34,8 +34,19 @@ export const SOURCE_URL_REPLACEMENTS = [
   [/\bcom\.pilot\./gi, 'com.onegps.'],
   [/\bcom\.octys\.pilottracker\b/gi, 'com.onegps.tracker'],
   [/\bitunes\.apple\.com\/us\/app\/pilot\b/gi, 'itunes.apple.com/us/app/onegps'],
-  [/\bru\.octys\.pilot(?:or|tracker)?\b/gi, 'com.onegps.mobile']
+  [/\bru\.octys\.pilot(?:or|tracker)?\b/gi, 'com.onegps.mobile'],
+  // any other host or dotted name under `pilot.` (pilot.falcon, pilot.geos.kz)
+  [/\bpilot(?:\.[a-z0-9-]+)+/gi, 'onegps.africa']
 ]
+
+/**
+ * Addresses at source-vendor domains belong to the vendor's staff and accounts.
+ * Keeping the local part would invent OneGPS addresses that do not exist, so
+ * every one becomes the OneGPS support address. Runs before URL masking,
+ * which would otherwise protect the domain without its local part.
+ */
+const SOURCE_EMAIL = /[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)*(?:pilot|naviafri)[A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)*/gi
+export const SUPPORT_EMAIL = 'support@onegps.africa'
 
 export const SOURCE_IDENTIFIER_REPLACEMENTS = [
   [/\bcopilotDoor\b/gi, 'doorControl'],
@@ -43,6 +54,8 @@ export const SOURCE_IDENTIFIER_REPLACEMENTS = [
   [/\bpassword_from_PILOT\b/gi, 'password_from_ONEGPS'],
   [/\bPilotGpsBot\b/g, 'OneGPSBot'],
   [/\bPilotAfricaBot\b/g, 'OneGPSAfricaBot'],
+  [/\bPilotBot\b/g, 'OneGPSBot'],
+  [/\bPilotTracker\b/g, 'OneGPS Tracker'],
   [/\bksa_pilot_bot\b/gi, 'onegps_bot'],
   [/\bpilot2285_bot\b/gi, 'onegps_bot'],
   [/\bpilot_map_url\b/gi, 'onegps_map_url'],
@@ -87,7 +100,7 @@ export function brandify(value) {
 
   const protectedTokens = []
   const marker = '\u0000'
-  const masked = value.replace(URL_LIKE, (token) => {
+  const masked = value.replace(SOURCE_EMAIL, SUPPORT_EMAIL).replace(URL_LIKE, (token) => {
     protectedTokens.push(token)
     return `${marker}${protectedTokens.length - 1}${marker}`
   })
