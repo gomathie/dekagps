@@ -202,9 +202,9 @@ async function checkRender(version, entries) {
     })
 
     if (!html.includes(page.title)) fail(`${version.id}/${entry.slug}: title missing from the rendered article`)
-    if (page.blocks.some((block) => block.t === 'h') && !html.includes('docs-heading')) {
-      fail(`${version.id}/${entry.slug}: headings did not render`)
-    }
+    // a heading that repeats the page title is rendered as the title, keeping its id
+    const missing = page.blocks.filter((block) => block.t === 'h' && !html.includes(`id="${block.id}"`))
+    if (missing.length) fail(`${version.id}/${entry.slug}: headings did not render (${missing.map((h) => h.id).join(', ')})`)
     if (html.includes('undefined')) fail(`${version.id}/${entry.slug}: rendered markup contains "undefined"`)
     const expectedLink = NAVIGATION_EXAMPLES[entry.slug]
     if (expectedLink && !html.includes(`href="${expectedLink}"`)) {

@@ -54,6 +54,10 @@ const next = computed(() =>
 
 const firstPage = computed(() => entries.value[0] || null)
 
+// The overview's "Start here" list: the guide's own Getting started section.
+const startHere = computed(() => entries.value.filter((entry) => entry.ancestors[0] === 'getting-started'))
+const pageCount = (count) => `${count} ${count === 1 ? 'page' : 'pages'}`
+
 const sections = computed(() => {
   const counts = new Map()
   for (const entry of entries.value) {
@@ -174,18 +178,22 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 <template>
   <div class="docs">
-    <section class="docs-hero">
+    <!-- On a guide page the article has its own title and breadcrumbs, so the
+         hero shrinks to search + tabs and the content starts above the fold. -->
+    <section class="docs-hero" :class="{ 'docs-hero--compact': slug }">
       <div class="container">
-        <nav class="breadcrumbs" aria-label="Breadcrumb">
-          <router-link to="/">Home</router-link>
-          <span aria-hidden="true">/</span>
-          <span>{{ sectionLabel }}</span>
-        </nav>
-        <h1>OneGPS user guide</h1>
-        <p class="lead">
-          The complete product documentation: every screen, module and integration of the OneGPS
-          platform, from first login to advanced configuration.
-        </p>
+        <template v-if="!slug">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <router-link to="/">Home</router-link>
+            <span aria-hidden="true">/</span>
+            <span>{{ sectionLabel }}</span>
+          </nav>
+          <h1>OneGPS user guide</h1>
+          <p class="lead">
+            The complete product documentation: every screen, module and integration of the OneGPS
+            platform, from first login to advanced configuration.
+          </p>
+        </template>
 
         <div class="docs-hero__controls">
           <div class="docs-version">
@@ -275,17 +283,27 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
         <div v-else class="docs-overview">
           <h2 class="section-title">Browse the user guide</h2>
-          <p class="lead">
+          <p class="lead docs-overview__lead">
             Version {{ version.label }} documents {{ entries.length }} guide pages across
-            {{ sections.length }} sections. Pick a section below or use the navigation on the left.
+            {{ sections.length }} sections. New to OneGPS? Start with the first steps below, or search
+            for a task.
           </p>
 
-          <h3 class="docs-overview__heading">Sections</h3>
+          <template v-if="startHere.length">
+            <h3 class="docs-overview__heading">Start here</h3>
+            <ol class="docs-overview__steps">
+              <li v-for="entry in startHere" :key="entry.slug">
+                <router-link :to="docsPath(versionId, entry.slug)">{{ entry.title }}</router-link>
+              </li>
+            </ol>
+          </template>
+
+          <h3 class="docs-overview__heading">All sections</h3>
           <ul class="docs-overview__sections">
             <li v-for="entry in sections" :key="entry.slug">
               <router-link :to="docsPath(versionId, entry.slug)">
                 {{ entry.title }}
-                <span>{{ entry.pageCount }} pages</span>
+                <span>{{ pageCount(entry.pageCount) }}</span>
               </router-link>
             </li>
           </ul>
@@ -311,6 +329,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     radial-gradient(900px 420px at 12% -10%, rgba(230, 172, 3, 0.16), transparent 60%),
     linear-gradient(180deg, rgba(0, 23, 45, 0.96), rgba(0, 16, 34, 1));
   border-bottom: 1px solid var(--border-light);
+}
+
+.docs-hero--compact {
+  padding: 7.5rem 0 0;
+}
+
+.docs-hero--compact .docs-tabs {
+  margin-top: 1.25rem;
 }
 
 .docs-hero h1 {
@@ -377,7 +403,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   grid-template-columns: 320px minmax(0, 1fr);
   gap: 3rem;
   align-items: start;
-  padding: 3rem 0 6rem;
+  /* vertical only: the container's own side padding keeps phone margins */
+  padding-top: 3rem;
+  padding-bottom: 6rem;
 }
 
 .docs-aside__inner {
@@ -433,9 +461,55 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   margin-bottom: 1.5rem;
 }
 
+.docs-overview__lead {
+  margin-bottom: 2rem;
+}
+
 .docs-overview__heading {
   font-size: 1.125rem;
   margin-bottom: 1rem;
+}
+
+.docs-overview__steps {
+  margin: 0 0 2.5rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.docs-overview__steps a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background: var(--glass-bg);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  transition: var(--transition-fast);
+}
+
+.docs-overview__steps a::before {
+  counter-increment: step;
+  content: counter(step);
+  flex: 0 0 1.75rem;
+  height: 1.75rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(230, 172, 3, 0.14);
+  color: var(--accent-gold);
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+}
+
+.docs-overview__steps a:hover {
+  border-color: var(--border-gold);
 }
 
 .docs-overview__sections {
@@ -504,11 +578,20 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   .docs-hero__controls {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  /* the article breadcrumb already names the version */
+  .docs-hero--compact .docs-version {
+    display: none;
+  }
 }
 
 @media (max-width: 640px) {
   .docs-hero {
     padding-top: 7rem;
+  }
+
+  .docs-hero--compact {
+    padding-top: 6rem;
   }
 
   .docs-hero h1 {

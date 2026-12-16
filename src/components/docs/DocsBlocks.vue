@@ -110,16 +110,18 @@ onBeforeUnmount(() => {
 
     <hr v-else-if="block.t === 'hr'" class="docs-hr" />
 
-    <Teleport to="body">
-      <div v-if="zoomed" class="docs-lightbox" role="dialog" aria-modal="true" @click.self="closeImage">
-        <button type="button" class="docs-lightbox__close" aria-label="Close image" @click="closeImage">
-          &times;
-        </button>
-        <img :src="zoomed.src" :alt="zoomed.alt || ''" />
-        <p v-if="zoomed.alt" class="docs-lightbox__caption">{{ zoomed.alt }}</p>
-      </div>
-    </Teleport>
   </template>
+
+  <!-- one lightbox per block list, not one per block -->
+  <Teleport to="body">
+    <div v-if="zoomed" class="docs-lightbox" role="dialog" aria-modal="true" @click.self="closeImage">
+      <button type="button" class="docs-lightbox__close" aria-label="Close image" @click="closeImage">
+        &times;
+      </button>
+      <img :src="zoomed.src" :alt="zoomed.alt || ''" />
+      <p v-if="zoomed.alt" class="docs-lightbox__caption">{{ zoomed.alt }}</p>
+    </div>
+  </Teleport>
 </template>
 
 <style scoped>

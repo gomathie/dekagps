@@ -3,7 +3,7 @@
  * Guide navigation. The reference ships a 687 entry tree, so the entries are
  * rendered from the flattened navigation (see `flattenNav`) and a branch is only
  * shown when all of its ancestors are expanded. The branch of the page that is
- * currently open is expanded automatically.
+ * currently open (and that page's own children) is expanded automatically.
  */
 import { computed, ref, watch } from 'vue'
 
@@ -48,11 +48,11 @@ watch(
   () => [props.entries, props.activeSlug],
   ([entries, activeSlug]) => {
     if (!entries.length) return
+    // Only the open page's branch is expanded: with every section open the
+    // tree is ~70 rows long before the reader has chosen anything.
     const next = new Set(expanded.value)
-    // Open the first level, so the guide does not look empty on arrival.
-    if (!next.size) for (const entry of entries) if (entry.depth === 0) next.add(entry.slug)
     const active = entries.find((item) => item.slug === activeSlug)
-    if (active) for (const ancestor of active.ancestors) next.add(ancestor)
+    if (active) for (const slug of [...active.ancestors, active.slug]) next.add(slug)
     expanded.value = next
   },
   { immediate: true }

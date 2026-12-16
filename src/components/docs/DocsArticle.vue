@@ -19,7 +19,21 @@ const props = defineProps({
 
 const emit = defineEmits(['print'])
 
-const sections = computed(() => props.page.toc.filter((heading) => heading.level <= 3))
+const headingText = (block) => block.in.map((node) => node.v || '').join('').trim().toLowerCase()
+
+/**
+ * Most imported pages open with a heading that repeats the page title. It is
+ * not rendered twice; its id moves to the page title so links to it still land.
+ */
+const titleHeading = computed(() => {
+  const first = props.page.blocks[0]
+  return first?.t === 'h' && headingText(first) === props.page.title.trim().toLowerCase() ? first : null
+})
+const blocks = computed(() => (titleHeading.value ? props.page.blocks.slice(1) : props.page.blocks))
+
+const sections = computed(() =>
+  props.page.toc.filter((heading) => heading.level <= 3 && heading.id !== titleHeading.value?.id)
+)
 
 const target = (slug) => `/docs/${props.version.id}/${slug}`
 </script>
@@ -35,7 +49,7 @@ const target = (slug) => `/docs/${props.version.id}/${slug}`
     </nav>
 
     <header class="docs-article__header">
-      <h1>{{ page.title }}</h1>
+      <h1 :id="titleHeading?.id" class="docs-article__title">{{ page.title }}</h1>
       <button type="button" class="docs-article__print" @click="emit('print')">
         <i class="fas fa-print" aria-hidden="true"></i> Print this page
       </button>
@@ -50,7 +64,7 @@ const target = (slug) => `/docs/${props.version.id}/${slug}`
       </ul>
     </nav>
 
-    <DocsBlocks :blocks="page.blocks" />
+    <DocsBlocks :blocks="blocks" />
 
     <nav class="docs-pager" :aria-label="`${sectionLabel} pages`">
       <router-link v-if="previous" :to="target(previous.slug)" class="docs-pager__link">
@@ -75,6 +89,10 @@ const target = (slug) => `/docs/${props.version.id}/${slug}`
   justify-content: space-between;
   gap: 1rem;
   margin-bottom: 1.5rem;
+}
+
+.docs-article__title {
+  scroll-margin-top: 7rem;
 }
 
 .docs-article__header h1 {

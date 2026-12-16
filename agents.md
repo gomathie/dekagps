@@ -541,6 +541,41 @@ OneGPS is a white-label product. The guide screenshots came from the source vend
 - `npm run check:docs` passes (574 pages, 688 article links, 9 rendered pages); `npm run build` passes.
 - After a fresh image import (`import:docs -- --fresh`), run `rebrand:docs-images` again; a normal import reuses the edited files.
 
+**Date:** 2026-12-16
+
+**Agent Action:** Made the User Guide easier to read and navigate.
+
+**What was done:**
+- Checked `/docs` and an article page in headless Chrome at 1440 px and on an emulated 390 px phone, then fixed what the check showed.
+- Phone margins: `.docs-layout` set `padding: 3rem 0 6rem`, which removed the `.container` side padding, so article text touched the screen edges. It now sets only the top and bottom padding.
+- Article pages use a compact hero with only search and tabs; the article has its own title and breadcrumb. On phones the version label is hidden there, because the breadcrumb already shows it. The article title moved up from about 820 px to 396 px on a phone.
+- A leading heading that repeats the page title (most pages) is not rendered twice. The page `<h1>` takes over its id, so anchors and links keep working, and the "On this page" list leaves it out.
+- The sidebar opens only the current page's branch, including that page's children, instead of all 13 top-level sections.
+- The overview adds a numbered *Start here* list built from the guide's own Getting started section, says "1 page" instead of "1 pages", and spaces its intro text.
+- The lightbox `<Teleport>` was inside the block loop, so it was declared once per block; it is now declared once per block list.
+- The importer repairs English words typed with a stray Cyrillic letter: look-alike letters are mapped to Latin, and four keyboard-layout slips (кeport, кoutes, еypes, аine) are mapped to the intended words. 28 distinct words, 16 lines of generated output.
+- `check:docs` now checks that every heading id in the rendered page exists, instead of only checking for a `docs-heading` element.
+
+**Files changed:**
+- `src/views/Docs.vue`, `src/components/docs/DocsArticle.vue`, `src/components/docs/DocsBlocks.vue`, `src/components/docs/DocsSidebar.vue`
+- `tools/import-docs.mjs`, `tools/check-docs.mjs`
+- `src/docs/content/7.10/**`, `src/docs/nav/7.10.js`, `src/docs/search/7.10.js` (regenerated)
+- `CHANGELOG.md`, `agents.md`
+
+**Why:**
+On article pages the content started below a large repeated header, each title appeared twice, the sidebar listed about 70 open rows, and phone text had no margins. Mixed-script typos made common words unsearchable.
+
+**Method:**
+- Fixed the layout padding at its source.
+- Made the header change and the duplicate-title handling in the reader, so the generated data and its anchors stay unchanged.
+- Fixed the typos in the importer's text decoding (`decodeEntities`), which all visible text passes through, and regenerated from the cached HTML with 0 network requests.
+
+**Verification:**
+- `npm run check:docs` passes: 574 pages, 9 rendered pages, and every rendered heading id is present.
+- `npm run build` passes.
+- No generated module still contains a mixed-script word.
+- Headless Chrome, desktop and emulated phone: no horizontal overflow (390 of 390 px), one lightbox opens and Escape closes it, and the moved title id renders.
+
 ## Standing Instructions for ALL Future Agents
 
 > **READ THIS BEFORE MAKING ANY CHANGES.**

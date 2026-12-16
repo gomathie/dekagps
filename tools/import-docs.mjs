@@ -194,16 +194,33 @@ const NAMED_ENTITIES = {
   copy: '\u00a9', reg: '\u00ae', deg: '\u00b0', middot: '\u00b7', eacute: '\u00e9', sect: '\u00a7'
 }
 
-function decodeEntities(value) {
-  if (!value || value.indexOf('&') === -1) return value
-  return value.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);/g, (match, entity) => {
-    if (entity[0] === '#') {
-      const code = entity[1] === 'x' || entity[1] === 'X' ? parseInt(entity.slice(2), 16) : parseInt(entity.slice(1), 10)
-      return Number.isFinite(code) ? String.fromCodePoint(code) : match
-    }
-    const named = NAMED_ENTITIES[entity.toLowerCase()]
-    return named === undefined ? match : named
+// The source pages contain English words typed with a stray Russian letter:
+// look-alikes ("оverview", "сreate") and keyboard-layout slips ("кeport").
+// They read correctly but break search, so mixed-script words are repaired.
+const LATIN_LOOKALIKES = { а: 'a', с: 'c', е: 'e', о: 'o', р: 'p', х: 'x', у: 'y', А: 'A', В: 'B', С: 'C', Е: 'E', Н: 'H', К: 'K', М: 'M', О: 'O', Р: 'P', Т: 'T', Х: 'X', З: '3' }
+const MIXED_SCRIPT_TYPOS = { кeport: 'report', кoutes: 'routes', еypes: 'types', аine: 'fine' }
+
+function fixMixedScript(value) {
+  return value.replace(/[A-Za-z\u0400-\u04FF]+/g, (word) => {
+    if (!/[A-Za-z]/.test(word) || !/[\u0400-\u04FF]/.test(word)) return word
+    return MIXED_SCRIPT_TYPOS[word] ?? word.replace(/[\u0400-\u04FF]/g, (char) => LATIN_LOOKALIKES[char] ?? char)
   })
+}
+
+/** Decodes HTML entities; every visible text and attribute value passes through here. */
+function decodeEntities(value) {
+  if (!value) return value
+  const decoded = value.indexOf('&') === -1
+    ? value
+    : value.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);/g, (match, entity) => {
+      if (entity[0] === '#') {
+        const code = entity[1] === 'x' || entity[1] === 'X' ? parseInt(entity.slice(2), 16) : parseInt(entity.slice(1), 10)
+        return Number.isFinite(code) ? String.fromCodePoint(code) : match
+      }
+      const named = NAMED_ENTITIES[entity.toLowerCase()]
+      return named === undefined ? match : named
+    })
+  return fixMixedScript(decoded)
 }
 
 function findTagEnd(html, start) {
