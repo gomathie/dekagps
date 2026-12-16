@@ -1,0 +1,643 @@
+#!/usr/bin/env node
+/**
+ * tools/rebrand-images.mjs
+ *
+ * White-labels the pixels of the imported User Guide screenshots
+ * (public/docs-assets/images). tools/import-docs.mjs already rewrites
+ * branding in text, slugs and file names, but the screenshots themselves were
+ * taken in the source product and still show its logo and wording.
+ *
+ * Per image it:
+ *   1. finds the source logo (blue round pin + dark word mark) by colour
+ *      blobs + normalised cross-correlation against an embedded template, at
+ *      any scale, and replaces it with the OneGPS header logo;
+ *   2. runs OCR (Tesseract, English + Russian) and
+ *      - replaces the word "Pilot" (and close OCR misreads of it) with "OneGPS",
+ *      - pixelates Cyrillic words (map labels, demo user names);
+ *   3. lists every uncertain candidate for manual review instead of editing it.
+ *
+ * Detection runs here; pixel edits are drawn by tools/rebrand-images.ps1
+ * (Windows PowerShell + GDI+, the same toolchain as tools/resize-images.ps1)
+ * so replacement text uses real fonts (Montserrat for the logo, as in the
+ * site header).
+ *
+ * Usage:
+ *   node tools/rebrand-images.mjs                 # scan + edit changed images
+ *   node tools/rebrand-images.mjs --dry-run       # scan + report, edit nothing
+ *   node tools/rebrand-images.mjs --only=a.jpg,b.jpg
+ *   node tools/rebrand-images.mjs --no-ocr        # logo replacement only
+ *   node tools/rebrand-images.mjs --all           # ignore the scan cache
+ *
+ * Runs are incremental: the hash of every image is stored after it has been
+ * scanned, so a re-run only looks at images that are new or changed (e.g.
+ * after `npm run import:docs -- --fresh`). Edits are idempotent: a replaced
+ * logo or word is no longer detected.
+ *
+ * Output (not committed): node_modules/.cache/docs-rebrand/report.html with
+ * before/after crops of every edit and every candidate left for review.
+ */
+
+import { existsSync } from 'node:fs'
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { execFile } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import os from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { Jimp, ResizeStrategy } from 'jimp'
+import { createWorker } from 'tesseract.js'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const ASSET_DIR = path.join(ROOT, 'public', 'docs-assets', 'images')
+const CACHE_DIR = path.join(ROOT, 'node_modules', '.cache', 'docs-rebrand')
+const CROP_DIR = path.join(CACHE_DIR, 'crops')
+const STATE_FILE = path.join(CACHE_DIR, 'state.json')
+const EDIT_SCRIPT = path.join(ROOT, 'tools', 'rebrand-images.ps1')
+// Same encoder setting as tools/import-docs.mjs, so edited files stay in line.
+const JPEG_QUALITY = 72
+// Bumping this invalidates the scan cache (detection rules changed).
+const RULES_VERSION = 1
+
+const args = new Map(process.argv.slice(2).map((arg) => {
+  const [key, value] = arg.replace(/^--/, '').split('=')
+  return [key, value ?? true]
+}))
+const DRY_RUN = args.has('dry-run')
+const USE_OCR = !args.has('no-ocr')
+const IGNORE_CACHE = args.has('all')
+const ONLY = args.has('only') ? new Set(String(args.get('only')).split(',')) : null
+
+// ---------------------------------------------------------------------------
+// Logo detection
+// ---------------------------------------------------------------------------
+
+// 41×16 grayscale crop of the source logo as it appears at scale 1 in the
+// guide (pin at 1,1, 14 px tall; word mark at x 15–40, y 5–11). Embedded so
+// detection keeps working after the screenshots themselves are rebranded.
+const TEMPLATE = {
+  w: 41,
+  h: 16,
+  pinX: 1,
+  pinY: 1,
+  pinH: 14,
+  word: { x0: 15, x1: 40, y0: 5, y1: 11 },
+  gray: Buffer.from(
+    '9fb27Ov39+7q7+3s9fHz+fr29ufw7vby9vvr+Pzv/+zs+/zt5fX29fPx8vT09fjp6PHx8O3u9PPt/ev47vT19uf1+u3u+Ons8+7z+Pr/9vX18/X19vfiwK+szt/q+PTy9e3z5Prs+vP78fb5/vD0+O//++/r8frj9vf29/jmvY5jak5XgsHt+On0+fb1/uv38uj47+fy9e70/fPr+Pzy9fny8vP197hyXl16cWF1kr709+/x8/n+/vb0//////D///X08f/29//3/PDx8vHTflVmcZ3Vz76Actvz256YnLP1qKndmqPqjY+QhZ7E/LuLnImf8fP08rJeW2xVjPDz6YFLwu+/NhoOPrgpJscnQtY7EBoiADGdZA0AAFru8PLzl1xrXWOY9PDrfGaT8e/D3XAOezIpyh1H++XdyeTNIzLfrQCL3fT08+6ZWGZjbry3qa2BV5jxyD5BDxSoOyfAL0z4/4cq4v9EMtq6B5f/9PTz9qNPZIupk2Vjb3pTrfOxAziT0P4yGM0jHXmopxYeTwtV9LwAeP309PP4yIalvrRiXWlbX2bS88Q9iPL+9VRX1VQ8Lz/Yt0dKc8v/w0Wh//T08/3w5PfSaWRzcVhamfH499rt+Ov+5ens4N3m5f//8O3///rs0vX39PTz+Pb198RPYGlYdZXY+vHs/Pn25/L89P//7PP96Of+8/by7P3//uT09PP38Ofm0J56hoC34vr47/r28vv66uzt2ez/+fD9/ujx8v/27PHx+vT08/L5+/X17Nbp5fX88O319O768PP48PT/5/309fvp+vrr9fLu/vP29PTz9PTz8/T09PTz8/Pz9PTx8fLz8/X29/T09PT09PT09PT09PT09PT09PQ=',
+    'base64'
+  )
+}
+
+const isPinBlue = (r, g, b) => b > r + 60 && b > 140
+const lum = (data, i) => 0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2]
+
+/** The template resampled to scale `s`, as a Float32 gray image. */
+const templateCache = new Map()
+function scaledTemplate(s) {
+  const key = s.toFixed(3)
+  if (templateCache.has(key)) return templateCache.get(key)
+  const w = Math.max(1, Math.round(TEMPLATE.w * s))
+  const h = Math.max(1, Math.round(TEMPLATE.h * s))
+  const out = new Float32Array(w * h)
+  // bilinear sampling of the embedded grayscale template
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const fx = Math.min(TEMPLATE.w - 1, Math.max(0, (x + 0.5) / s - 0.5))
+      const fy = Math.min(TEMPLATE.h - 1, Math.max(0, (y + 0.5) / s - 0.5))
+      const x0 = Math.floor(fx), y0 = Math.floor(fy)
+      const x1 = Math.min(TEMPLATE.w - 1, x0 + 1), y1 = Math.min(TEMPLATE.h - 1, y0 + 1)
+      const ax = fx - x0, ay = fy - y0
+      const g = (xx, yy) => TEMPLATE.gray[yy * TEMPLATE.w + xx]
+      out[y * w + x] = (g(x0, y0) * (1 - ax) + g(x1, y0) * ax) * (1 - ay) + (g(x0, y1) * (1 - ax) + g(x1, y1) * ax) * ay
+    }
+  }
+  const t = { w, h, px: out }
+  templateCache.set(key, t)
+  return t
+}
+
+/** Normalised cross-correlation of template `t` placed at (ox, oy) in gray image `g`. */
+function ncc(g, t, ox, oy) {
+  if (ox < 0 || oy < 0 || ox + t.w > g.w || oy + t.h > g.h) return -1
+  const n = t.w * t.h
+  let sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0
+  for (let y = 0; y < t.h; y++) {
+    const row = (oy + y) * g.w + ox
+    for (let x = 0; x < t.w; x++) {
+      const a = g.px[row + x], b = t.px[y * t.w + x]
+      sa += a; sb += b; saa += a * a; sbb += b * b; sab += a * b
+    }
+  }
+  const va = saa - sa * sa / n, vb = sbb - sb * sb / n
+  return va > 0 && vb > 0 ? (sab - sa * sb / n) / Math.sqrt(va * vb) : -1
+}
+
+function blueComponents(bm) {
+  const { width: W, height: H, data } = bm
+  const mask = new Uint8Array(W * H)
+  for (let p = 0; p < W * H; p++) if (isPinBlue(data[p * 4], data[p * 4 + 1], data[p * 4 + 2])) mask[p] = 1
+  const out = []
+  const stack = []
+  for (let p = 0; p < W * H; p++) {
+    if (mask[p] !== 1) continue
+    let x0 = W, y0 = H, x1 = 0, y1 = 0, n = 0
+    mask[p] = 2
+    stack.push(p)
+    while (stack.length) {
+      const q = stack.pop(), x = q % W, y = (q / W) | 0
+      n++
+      if (x < x0) x0 = x
+      if (x > x1) x1 = x
+      if (y < y0) y0 = y
+      if (y > y1) y1 = y
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx, ny = y + dy
+          if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue
+          const r = ny * W + nx
+          if (mask[r] === 1) { mask[r] = 2; stack.push(r) }
+        }
+      }
+    }
+    out.push({ x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, n })
+  }
+  return out
+}
+
+/**
+ * Returns logo matches. Thresholds were set by reviewing every candidate across
+ * the 3 082 imported screenshots: the overall score alone confuses the logo
+ * with blue UI buttons, so the word mark must also be dark and the blob round
+ * (the corners of a pin's bounding box are not blue; checkboxes' are).
+ */
+function detectLogos(bm, g) {
+  const found = []
+  for (const c of blueComponents(bm)) {
+    if (c.h < 7 || c.h > 120) continue
+    const aspect = c.w / c.h
+    if (aspect < 0.6 || aspect > 1.4 || c.n < 0.35 * c.w * c.h) continue
+
+    const s = c.h / TEMPLATE.pinH
+    const t = scaledTemplate(s)
+    const bx = Math.round(c.x - TEMPLATE.pinX * s)
+    const by = Math.round(c.y - TEMPLATE.pinY * s)
+    let best = { score: -1 }
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        const score = ncc(g, t, bx + dx, by + dy)
+        if (score > best.score) best = { score, x: bx + dx, y: by + dy, w: t.w, h: t.h }
+      }
+    }
+    if (best.score < 0.35) continue
+
+    const { x0, x1, y0, y1 } = TEMPLATE.word
+    let dark = 0, n = 0
+    for (let y = best.y + Math.round(y0 * s); y <= best.y + Math.round(y1 * s); y++) {
+      for (let x = best.x + Math.round(x0 * s); x <= best.x + Math.round(x1 * s); x++) {
+        if (x < 0 || y < 0 || x >= g.w || y >= g.h) continue
+        n++
+        if (g.px[y * g.w + x] < 90) dark++
+      }
+    }
+    const darkRatio = n ? dark / n : 0
+
+    const k = Math.max(1, Math.round(c.h * 0.12))
+    let corners = 0
+    for (const [cx, cy] of [[c.x + k - 1, c.y + k - 1], [c.x + c.w - k, c.y + k - 1], [c.x + k - 1, c.y + c.h - k], [c.x + c.w - k, c.y + c.h - k]]) {
+      const i = (cy * bm.width + cx) * 4
+      if (isPinBlue(bm.data[i], bm.data[i + 1], bm.data[i + 2])) corners++
+    }
+
+    const sure = darkRatio >= 0.28 && ((best.score >= 0.55 && corners <= 2) || (best.score >= 0.42 && corners === 0))
+    const maybe = !sure && best.score >= 0.38 && corners <= 1 && darkRatio >= 0.2
+    if (!sure && !maybe) continue
+    found.push({
+      kind: 'logo',
+      action: sure ? 'edit' : 'review',
+      x: Math.max(0, best.x),
+      y: Math.max(0, best.y),
+      w: Math.min(best.w, bm.width - Math.max(0, best.x)),
+      h: Math.min(best.h, bm.height - Math.max(0, best.y)),
+      scale: +s.toFixed(2),
+      score: +best.score.toFixed(2),
+      detail: `logo match ${best.score.toFixed(2)}, word mark ${(darkRatio * 100).toFixed(0)}% dark, ${corners} blue corners`
+    })
+  }
+  return found
+}
+
+// ---------------------------------------------------------------------------
+// OCR: "Pilot" wording and Cyrillic text
+// ---------------------------------------------------------------------------
+
+function levenshtein(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i])
+  for (let j = 1; j <= b.length; j++) d[0][j] = j
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    }
+  }
+  return d[a.length][b.length]
+}
+
+// Real words one OCR edit away from "pilot" that must never be replaced.
+const NOT_PILOT = new Set(['plot', 'plots', 'pivot', 'pilaf', 'pinot'])
+const CYRILLIC = /[Ѐ-ӿ]/g
+
+/** Classifies one OCR word; `next` is the following word on the same line. */
+function classifyWord(word, next) {
+  const raw = word.text.trim()
+  const letters = raw.toLowerCase().replace(/[^a-zЀ-ӿ]/g, '')
+  const conf = word.confidence
+  const box = word.bbox
+
+  const cyr = (raw.match(CYRILLIC) || []).length
+  if (cyr >= 3 && cyr / Math.max(1, letters.length) >= 0.6) {
+    return { kind: 'cyrillic', action: conf >= 60 ? 'edit' : 'review', box, text: raw, conf }
+  }
+
+  if (!letters || /[Ѐ-ӿ]/.test(letters)) return null
+  if (letters.includes('pilot') && letters !== 'pilot' && letters !== 'pilots') {
+    // compounds such as host names: replacing part of a word needs a human eye
+    return { kind: 'pilot', action: 'review', box, text: raw, conf }
+  }
+  if (letters.length < 4 || letters.length > 6 || NOT_PILOT.has(letters)) return null
+  const dist = Math.min(levenshtein(letters, 'pilot'), levenshtein(letters, 'pilots'))
+  const nextIsTeam = next && /^team$/i.test(next.text.replace(/[^a-z]/gi, ''))
+  const pilot = (action) => ({ kind: 'pilot', action, box, text: raw, conf, withNext: nextIsTeam ? next : null })
+  if (dist === 0 && conf >= 50) return pilot('edit')
+  if (dist === 1 && (conf >= 60 || nextIsTeam)) return pilot('edit')
+  if (dist === 2 && nextIsTeam && conf >= 40) return pilot('edit')
+  if (dist <= 2 && conf >= 50) return pilot('review')
+  // "<word> Team" is how extension authors are labelled; a badly misread
+  // "Pilot Team" (e.g. "Pact Team") is worth a look but not an automatic edit
+  if (nextIsTeam && /^p/.test(letters)) return pilot('review')
+  return null
+}
+
+function* ocrWords(data) {
+  for (const block of data.blocks ?? []) {
+    for (const para of block.paragraphs ?? []) {
+      for (const line of para.lines ?? []) yield line.words ?? []
+    }
+  }
+}
+
+/** OCR of one region of `image`, upscaled by `scale`; hits are in image coordinates. */
+async function ocrRegion(worker, image, region, scale) {
+  const { width, height } = image.bitmap
+  const prepared = image.clone()
+    .crop(region)
+    .resize({ w: Math.round(region.w * scale), h: Math.round(region.h * scale), mode: ResizeStrategy.BICUBIC })
+    .greyscale()
+    .contrast(0.2)
+  const { data } = await worker.recognize(await prepared.getBuffer('image/png'), {}, { blocks: true })
+  const hits = []
+  for (const words of ocrWords(data)) {
+    words.forEach((word, i) => {
+      const hit = classifyWord(word, words[i + 1])
+      if (!hit) return
+      // "Pilot Team" is redrawn as one phrase: "OneGPS" is wider than "Pilot"
+      const b = hit.withNext
+        ? { x0: hit.box.x0, y0: Math.min(hit.box.y0, hit.withNext.bbox.y0), x1: hit.withNext.bbox.x1, y1: Math.max(hit.box.y1, hit.withNext.bbox.y1) }
+        : hit.box
+      const x = Math.max(0, region.x + Math.floor(b.x0 / scale) - 1)
+      const y = Math.max(0, region.y + Math.floor(b.y0 / scale) - 1)
+      hits.push({
+        kind: hit.kind,
+        action: hit.action,
+        x,
+        y,
+        w: Math.min(width - x, region.x + Math.ceil(b.x1 / scale) + 1 - x),
+        h: Math.min(height - y, region.y + Math.ceil(b.y1 / scale) + 1 - y),
+        text: hit.text,
+        replacement: hit.withNext ? `OneGPS ${hit.withNext.text.replace(/[^a-z]/gi, '')}` : 'OneGPS',
+        detail: `OCR "${hit.text}${hit.withNext ? ' ' + hit.withNext.text : ''}" (${Math.round(hit.conf)}%)`
+      })
+    })
+  }
+  return hits
+}
+
+async function ocrImage(worker, image) {
+  const { width, height } = image.bitmap
+  // Guide screenshots are downscaled to 900 px, so UI text is 5–8 px tall;
+  // Tesseract needs it upscaled to read it at all.
+  const hits = await ocrRegion(worker, image, { x: 0, y: 0, w: width, h: height }, Math.min(3, 4000 / Math.max(width, height)))
+  // An uncertain word is read once more from a close-up crop, where small
+  // text is recognised far more reliably than in the whole screenshot.
+  return Promise.all(hits.map(async (hit) => {
+    if (hit.action !== 'review') return hit
+    const padX = hit.h * 3, padY = hit.h
+    const x = Math.max(0, hit.x - padX), y = Math.max(0, hit.y - padY)
+    const region = { x, y, w: Math.min(width - x, hit.w + 2 * padX), h: Math.min(height - y, hit.h + 2 * padY) }
+    const again = (await ocrRegion(worker, image, region, 6)).find((h) => h.kind === hit.kind && overlaps(h, hit))
+    return again?.action === 'edit' ? { ...again, detail: `${again.detail}, confirmed by close-up OCR` } : hit
+  }))
+}
+
+// ---------------------------------------------------------------------------
+// Edit planning
+// ---------------------------------------------------------------------------
+
+const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+
+/** Median colour of the 1-px ring just outside a box: the background to paint over with. */
+function ringColour(bm, box) {
+  const rs = [], gs = [], bs = []
+  const push = (x, y) => {
+    if (x < 0 || y < 0 || x >= bm.width || y >= bm.height) return
+    const i = (y * bm.width + x) * 4
+    rs.push(bm.data[i]); gs.push(bm.data[i + 1]); bs.push(bm.data[i + 2])
+  }
+  for (let x = box.x - 1; x <= box.x + box.w; x++) { push(x, box.y - 1); push(x, box.y + box.h) }
+  for (let y = box.y; y < box.y + box.h; y++) { push(box.x - 1, y); push(box.x + box.w, y) }
+  const med = (a) => a.sort((p, q) => p - q)[a.length >> 1] ?? 255
+  return [med(rs), med(gs), med(bs)]
+}
+
+/**
+ * The letters inside an OCR box: their tight bounds (OCR boxes vary by a pixel
+ * or two between passes, so size is measured from the ink itself), their
+ * colour (average of the pixels furthest from the background) and weight.
+ */
+function inkInfo(bm, box, bg) {
+  const px = []
+  let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1, strong = 0
+  for (let y = box.y; y < box.y + box.h; y++) {
+    for (let x = box.x; x < box.x + box.w; x++) {
+      const i = (y * bm.width + x) * 4
+      const c = [bm.data[i], bm.data[i + 1], bm.data[i + 2]]
+      const d = Math.abs(c[0] - bg[0]) + Math.abs(c[1] - bg[1]) + Math.abs(c[2] - bg[2])
+      px.push({ c, d })
+      if (d > 120) {
+        strong++
+        if (x < x0) x0 = x
+        if (x > x1) x1 = x
+        if (y < y0) y0 = y
+        if (y > y1) y1 = y
+      }
+    }
+  }
+  px.sort((a, b) => b.d - a.d)
+  const top = px.slice(0, Math.max(1, Math.round(px.length * 0.15)))
+  const colour = [0, 1, 2].map((k) => Math.round(top.reduce((sum, p) => sum + p.c[k], 0) / top.length))
+  if (x1 < 0) return { colour, bold: false, box }
+  const tight = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 }
+  return { colour, bold: strong / (tight.w * tight.h) > 0.3, box: tight }
+}
+
+/**
+ * Width of the empty background strip right of a box (up to the next ink):
+ * replacement text may run into it, since "OneGPS" is wider than the word it replaces.
+ */
+function freeRight(bm, box, bg) {
+  let free = 0
+  for (let x = box.x + box.w; x < bm.width && free < box.h * 12; x++, free++) {
+    for (let y = box.y; y < box.y + box.h; y++) {
+      const i = (y * bm.width + x) * 4
+      if (Math.abs(bm.data[i] - bg[0]) + Math.abs(bm.data[i + 1] - bg[1]) + Math.abs(bm.data[i + 2] - bg[2]) > 60) return free
+    }
+  }
+  return free
+}
+
+const hex = (c) => '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('')
+
+function planEdits(bm, hits) {
+  const ops = []
+  for (const hit of hits) {
+    if (hit.action !== 'edit') continue
+    const bg = ringColour(bm, hit)
+    // keep a gap of about one letter before whatever follows
+    const maxW = hit.w + Math.max(0, freeRight(bm, hit, bg) - Math.round(hit.h * 0.6))
+    if (hit.kind === 'logo') ops.push({ type: 'logo', x: hit.x, y: hit.y, w: hit.w, h: hit.h, maxW, bg: hex(bg) })
+    else if (hit.kind === 'pilot') {
+      const ink = inkInfo(bm, hit, bg)
+      ops.push({
+        type: 'text', x: hit.x, y: hit.y, w: hit.w, h: hit.h, bg: hex(bg),
+        // where the letters are: cap height and baseline for the replacement
+        tx: ink.box.x, ty: ink.box.y, th: ink.box.h, maxW: maxW - (ink.box.x - hit.x),
+        color: hex(ink.colour), bold: ink.bold, text: hit.replacement
+      })
+    } else if (hit.kind === 'cyrillic') ops.push({ type: 'pixelate', x: hit.x, y: hit.y, w: hit.w, h: hit.h })
+  }
+  return ops
+}
+
+// ---------------------------------------------------------------------------
+// Pixel edits (PowerShell + GDI+)
+// ---------------------------------------------------------------------------
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/**
+ * Runs tools/rebrand-images.ps1 for a batch of jobs. Like the importer's resize
+ * helper, completion is signalled by a marker file because a PowerShell process
+ * holding GDI+ objects can take a long time to exit.
+ */
+async function applyEdits(jobs) {
+  if (process.platform !== 'win32') throw new Error('pixel edits need Windows PowerShell (tools/rebrand-images.ps1)')
+  const stamp = `${process.pid}-${Date.now()}`
+  const manifestFile = path.join(CACHE_DIR, `manifest-${stamp}.json`)
+  const resultsFile = path.join(CACHE_DIR, `results-${stamp}.txt`)
+  const markerFile = path.join(CACHE_DIR, `marker-${stamp}.txt`)
+  await writeFile(manifestFile, JSON.stringify({ quality: JPEG_QUALITY, results: resultsFile, marker: markerFile, jobs }), 'utf8')
+
+  let stderr = ''
+  const child = execFile(
+    'powershell.exe',
+    ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', EDIT_SCRIPT, '-Manifest', manifestFile],
+    { windowsHide: true },
+    (error, _stdout, err) => { if (error) stderr = err || error.message }
+  )
+  const deadline = Date.now() + 15 * 60 * 1000
+  while (!existsSync(markerFile)) {
+    if (Date.now() > deadline || (child.exitCode !== null && !existsSync(markerFile))) {
+      await sleep(500)
+      if (existsSync(markerFile)) break
+      throw new Error(`image edit batch failed: ${stderr || 'no result'}`)
+    }
+    await sleep(250)
+  }
+  child.kill()
+  // Windows PowerShell 5.1 writes UTF-8 with a byte-order mark
+  const lines = (await readFile(resultsFile, 'utf8')).replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean)
+  for (const f of [manifestFile, resultsFile, markerFile]) await rm(f, { force: true })
+  return new Map(lines.map((line) => {
+    const [file, status, ...rest] = line.split('|')
+    return [file, status === 'ok' ? null : rest.join('|') || status]
+  }))
+}
+
+// ---------------------------------------------------------------------------
+// Report
+// ---------------------------------------------------------------------------
+
+async function saveCrop(image, hit, name) {
+  const pad = Math.round(Math.max(hit.h, 8) * 1.5)
+  const x = Math.max(0, hit.x - pad), y = Math.max(0, hit.y - pad)
+  const w = Math.min(image.bitmap.width - x, hit.w + 2 * pad)
+  const h = Math.min(image.bitmap.height - y, hit.h + 2 * pad)
+  const crop = image.clone().crop({ x, y, w, h })
+  if (crop.bitmap.width < 240) crop.scale({ f: 240 / crop.bitmap.width, mode: ResizeStrategy.NEAREST_NEIGHBOR })
+  await crop.write(path.join(CROP_DIR, name))
+  return `crops/${name}`
+}
+
+const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+
+async function writeReport(entries, summary) {
+  const label = { logo: 'Logo', pilot: '"Pilot" text', cyrillic: 'Cyrillic text' }
+  const section = (title, rows) => `
+    <h2>${title} <small>(${rows.length})</small></h2>
+    ${rows.length ? `<table><tr><th>Image</th><th>Type</th><th>Detail</th><th>Before</th><th>After</th></tr>
+    ${rows.map((r) => `<tr><td><a href="${escapeHtml(r.url)}">${escapeHtml(r.file)}</a></td><td>${label[r.kind]}</td><td>${escapeHtml(r.detail)}</td>
+      <td><img src="${r.before}"></td><td>${r.after ? `<img src="${r.after}">` : '—'}</td></tr>`).join('')}</table>` : '<p>None.</p>'}`
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>User Guide screenshot rebrand report</title>
+<style>body{font:14px system-ui,sans-serif;margin:2rem;color:#111}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:6px;vertical-align:top;text-align:left}img{max-width:320px;image-rendering:pixelated}small{color:#666}</style></head><body>
+<h1>User Guide screenshot rebrand report</h1>
+<p>${escapeHtml(summary)}</p>
+${section('Needs review (not edited)', entries.filter((e) => e.action === 'review'))}
+${section(DRY_RUN ? 'Would be edited (dry run)' : 'Edited', entries.filter((e) => e.action === 'edit'))}
+</body></html>`
+  await writeFile(path.join(CACHE_DIR, 'report.html'), html, 'utf8')
+  await writeFile(path.join(CACHE_DIR, 'report.json'), JSON.stringify(entries, null, 1), 'utf8')
+}
+
+// ---------------------------------------------------------------------------
+// Main
+// ---------------------------------------------------------------------------
+
+async function main() {
+  await mkdir(CACHE_DIR, { recursive: true })
+  await rm(CROP_DIR, { recursive: true, force: true })
+  await mkdir(CROP_DIR, { recursive: true })
+
+  let state = { rules: RULES_VERSION, files: {} }
+  if (!IGNORE_CACHE && existsSync(STATE_FILE)) {
+    const saved = JSON.parse(await readFile(STATE_FILE, 'utf8'))
+    if (saved.rules === RULES_VERSION) state = saved
+  }
+  const saveState = () => writeFile(STATE_FILE, JSON.stringify(state), 'utf8')
+
+  const all = (await readdir(ASSET_DIR)).filter((f) => /\.(jpe?g|png)$/i.test(f))
+  const files = []
+  for (const file of all) {
+    if (ONLY && !ONLY.has(file)) continue
+    const hash = createHash('sha1').update(await readFile(path.join(ASSET_DIR, file))).digest('hex')
+    if (!ONLY && state.files[file] === hash) continue
+    files.push({ file, hash })
+  }
+  console.log(`${files.length} of ${all.length} screenshots to scan${DRY_RUN ? ' (dry run)' : ''}${USE_OCR ? '' : ', OCR off'}`)
+
+  const workerCount = USE_OCR ? Math.max(1, Math.min(6, os.cpus().length - 2, files.length)) : 0
+  const workers = []
+  for (let i = 0; i < workerCount; i++) {
+    // Language data is downloaded once (tessdata CDN) and cached next to the report.
+    const worker = await createWorker(['eng', 'rus'], 1, { cachePath: path.join(CACHE_DIR, 'tessdata') })
+    await worker.setParameters({ tessedit_pageseg_mode: '11' }) // sparse text: UI screenshots
+    workers.push(worker)
+  }
+
+  const entries = []
+  const jobs = []
+  const scanned = new Map()
+  let next = 0
+  let done = 0
+  const started = Date.now()
+
+  const scanOne = async (worker, { file, hash }) => {
+    const image = await Jimp.read(path.join(ASSET_DIR, file))
+    const bm = image.bitmap
+    const g = { w: bm.width, h: bm.height, px: new Float32Array(bm.width * bm.height) }
+    for (let p = 0; p < g.px.length; p++) g.px[p] = lum(bm.data, p * 4)
+
+    const hits = detectLogos(bm, g)
+    if (worker) {
+      // OCR reads the logo's word mark too; the logo edit already covers it.
+      for (const hit of await ocrImage(worker, image)) if (!hits.some((h) => h.kind === 'logo' && overlaps(h, hit))) hits.push(hit)
+    }
+    const ops = planEdits(bm, hits)
+    let i = 0
+    for (const hit of hits) {
+      const id = `${file.replace(/\.[^.]+$/, '')}-${i++}`
+      entries.push({
+        file,
+        url: `../../../public/docs-assets/images/${file}`,
+        kind: hit.kind,
+        action: hit.action,
+        box: { x: hit.x, y: hit.y, w: hit.w, h: hit.h },
+        detail: hit.detail,
+        id,
+        before: await saveCrop(image, hit, `${id}-before.png`)
+      })
+    }
+    if (ops.length) jobs.push({ file: path.join(ASSET_DIR, file), name: file, ops })
+    scanned.set(file, { hash, edited: ops.length > 0 })
+
+    if (++done % 50 === 0 || done === files.length) {
+      const rate = (Date.now() - started) / done
+      console.log(`  ${done}/${files.length} scanned, ${jobs.length} to edit, ~${Math.round(((files.length - done) * rate) / 60000)} min left`)
+    }
+  }
+
+  const loop = async (worker) => {
+    while (next < files.length) {
+      const item = files[next++]
+      try {
+        await scanOne(worker, item)
+      } catch (error) {
+        console.warn(`  ! ${item.file}: ${error.message}`)
+      }
+    }
+  }
+  await Promise.all(workerCount ? workers.map(loop) : [loop(null)])
+  await Promise.all(workers.map((w) => w.terminate()))
+
+  let failed = 0
+  if (!DRY_RUN && jobs.length) {
+    for (let i = 0; i < jobs.length; i += 100) {
+      const batch = jobs.slice(i, i + 100)
+      const results = await applyEdits(batch)
+      for (const job of batch) {
+        const error = results.get(job.name)
+        if (error !== null) {
+          failed++
+          console.warn(`  ! ${job.name}: ${error ?? 'no result'}`)
+          scanned.delete(job.name)
+        }
+      }
+      console.log(`  edited ${Math.min(i + 100, jobs.length)}/${jobs.length}`)
+    }
+    for (const e of entries.filter((x) => x.action === 'edit' && scanned.has(x.file))) {
+      const image = await Jimp.read(path.join(ASSET_DIR, e.file))
+      e.after = await saveCrop(image, { ...e.box }, `${e.id}-after.png`)
+    }
+  }
+
+  if (!DRY_RUN) {
+    for (const [file, info] of scanned) {
+      // store the hash of the file as it is now (after editing), so it is not rescanned
+      state.files[file] = info.edited
+        ? createHash('sha1').update(await readFile(path.join(ASSET_DIR, file))).digest('hex')
+        : info.hash
+    }
+    await saveState()
+  }
+
+  const count = (kind, action) => entries.filter((e) => e.kind === kind && e.action === action).length
+  const summary = `${files.length} screenshots scanned. ${DRY_RUN ? 'Would edit' : 'Edited'}: ${count('logo', 'edit')} logos, ` +
+    `${count('pilot', 'edit')} "Pilot" words, ${count('cyrillic', 'edit')} Cyrillic words in ${jobs.length} images` +
+    `${failed ? ` (${failed} failed)` : ''}. Needs review: ${count('logo', 'review')} logos, ${count('pilot', 'review')} "Pilot" words, ` +
+    `${count('cyrillic', 'review')} Cyrillic words.`
+  await writeReport(entries, summary)
+  console.log(summary)
+  console.log(`Report: ${path.join(CACHE_DIR, 'report.html')}`)
+  if (failed) process.exitCode = 1
+}
+
+main().catch((error) => {
+  console.error(error)
+  process.exitCode = 1
+})
