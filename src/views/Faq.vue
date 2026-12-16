@@ -1,8 +1,6 @@
 <script setup>
-
-
-import { ref } from 'vue';
 import CTA from '../components/CTA.vue';
+import FaqAccordion from '../components/FaqAccordion.vue';
 
 const faqs = [
   {
@@ -88,12 +86,6 @@ const faqs = [
     ]
   }
 ];
-
-const openIndex = ref(0);
-
-const toggle = (index) => {
-  openIndex.value = openIndex.value === index ? -1 : index;
-};
 </script>
 
 <template>
@@ -124,33 +116,7 @@ const toggle = (index) => {
 
     <section class="section-pad">
       <div class="container">
-        <div class="faq-list">
-          <div
-            v-for="(faq, index) in faqs"
-            :key="faq.q"
-            class="faq-item"
-            :class="{ open: openIndex === index }"
-          >
-            <button
-              class="faq-question"
-              type="button"
-              :aria-expanded="openIndex === index"
-              @click="toggle(index)"
-            >
-              <span>{{ faq.q }}</span>
-              <span class="faq-toggle">{{ openIndex === index ? '−' : '+' }}</span>
-            </button>
-            <div v-show="openIndex === index" class="faq-answer">
-              <p v-for="paragraph in faq.a" :key="paragraph">{{ paragraph }}</p>
-              <ul v-if="faq.list">
-                <li v-for="item in faq.list" :key="item">{{ item }}</li>
-              </ul>
-              <p v-for="paragraph in faq.after || []" :key="paragraph" style="margin-top: 0.85rem;">
-                {{ paragraph }}
-              </p>
-            </div>
-          </div>
-        </div>
+        <FaqAccordion :items="faqs" />
       </div>
     </section>
 

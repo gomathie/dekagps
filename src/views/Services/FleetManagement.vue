@@ -1,5 +1,6 @@
 <script setup>
 import CTA from '../../components/CTA.vue';
+import FaqAccordion from '../../components/FaqAccordion.vue';
 import { Cable, Gauge, Layers, RadioTower, ShieldAlert, TrendingUp } from '@lucide/vue';
 import fleetMapImage from '../../../images/photo_2025-05-14_00-31-00.webp';
 
@@ -29,6 +30,45 @@ const telemetry = [
   { icon: Cable, title: 'Vehicle bus interface', desc: 'J1939 (heavy duty trucks), J1708, OBD-II (ISO 15765-4 CAN), K-Line.' },
   { icon: Gauge, title: 'Sensor input options', desc: 'RS232/RS485 digital probes, 0-10V analog inputs, 1-Wire iButton & RFID reader.' },
   { icon: RadioTower, title: 'Connectivity & failover', desc: '4G LTE Cat-1 / Cat-M1 with 2G fallback and offline flash memory for 100,000+ records.' }
+];
+
+const faqs = [
+  {
+    q: "Can maintenance be scheduled by kilometres, engine hours or date?",
+    a: [
+      "Yes. Service intervals can be triggered by cumulative mileage, engine operating hours or calendar dates, and the usage type can be set as an account default and changed for each vehicle."
+    ]
+  },
+  {
+    q: "Where do engine hours come from?",
+    a: [
+      "From an engine-hour sensor configured on the tracker or from the vehicle’s CAN bus. The Moto hours and Summary machine hours reports show operating time per vehicle, so equipment can be serviced on actual use rather than distance alone."
+    ]
+  },
+  {
+    q: "Can I create my own service tasks and categories?",
+    a: [
+      "Yes. The system comes with standard tasks and categories that you can adapt to your fleet, for both in-house and outsourced maintenance. Each record can hold parts, costs and inspection results."
+    ]
+  },
+  {
+    q: "Can branch managers see only their own vehicles?",
+    a: [
+      "Yes. User hierarchies and access rights let you give each manager or dispatcher access to their own vehicles and functions, while head office keeps the full view."
+    ]
+  },
+  {
+    q: "Is CAN data available from every vehicle?",
+    a: [
+      "In most cases, but it depends on the make, model and year and on the tracker used. Send us the vehicle details and we will confirm which data can be read."
+    ]
+  },
+  {
+    q: "Can I export data or connect it to other systems?",
+    a: [
+      "Yes. Reports can be exported to spreadsheets, and the OneGPS REST API lets developers connect fleet data to ERP, accounting or BI systems."
+    ]
+  }
 ];
 </script>
 
@@ -125,6 +165,15 @@ const telemetry = [
             <p>{{ item.desc }}</p>
           </article>
         </div>
+      </div>
+    </section>
+
+    <section class="section-pad">
+      <div class="container">
+        <div class="section-header">
+          <h2>Fleet management FAQ</h2>
+        </div>
+        <FaqAccordion :items="faqs" />
       </div>
     </section>
 

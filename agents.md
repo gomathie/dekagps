@@ -975,6 +975,35 @@ One Node pass collected every image file name and searched the project text for 
 - `npm run build` passes.
 - Headless Chrome on 21 routes: 0 broken images.
 - Support languages: the user confirmed English and French only (2026-12-17); the home page and Telematics were updated to match.
+- Support hours: the user confirmed Mon–Sat, 8am–6pm (2026-12-17); the home page 24/7 support claims were changed. "24/7" elsewhere describes the platform (live tracking, sensors), not support, and was kept.
+
+**Date:** 2026-12-17
+
+**Agent Action:** Added a Video Telematics service page (benchmark: Verizon Connect dashcam page) and a shared FAQ accordion.
+
+**What was done:**
+- New `src/views/Services/VideoTelematics.vue` on the shared layout, following the Verizon Connect page structure. Sections: hero (Book a Demo / See Dashcam Prices), a video + GPS split, six problem cards, AI alerts (DMS and ADAS + GPS), six live/recorded video feature cards, three hardware cards with the Pricing prices, four setup steps, an eight-question FAQ and a CTA.
+- Copy uses only capabilities documented in the 7.10 guide (Video and CMS modules, live streams with time limit, main/sub-stream, video history with slider and speed, mobile app controls, DMS/ADAS event recordings on the server, ADAS/DMS notifications and reports, Face ID on supported cameras, linking a video device to an object with a main tracker) and the existing Pricing hardware and installation statements. No retention periods or accuracy figures were invented.
+- Route `/video-telematics` (alias `/services/video-telematics`) with meta title and description; card on `/services`, footer "What We Do" link, and a link under the Pricing dashcam cards.
+- New `src/components/FaqAccordion.vue` (prop `items`: `{ q, a, list?, after? }`), extracted from `Faq.vue`, which now uses it. The accordion CSS was already global; the inline margin on `after` paragraphs was dropped because `.faq-answer ul + p` already sets it.
+- Photo `images/video-telematics-dashcam-road.webp` (Unsplash zdQgdpzIGFM by leoon liang, Unsplash License; 1200x798, 25 KB). The existing `BP-1-768x576.png` was not used because its grey rounded-corner background clashes with the navy theme. A second candidate was rejected because its camera screen shows Chinese UI text.
+- Also recorded here: Home `.stat strong` gets `white-space: nowrap` and 1.6rem on phones (from the support-hours change).
+
+**Files changed:**
+- `src/views/Services/VideoTelematics.vue` (new), `src/components/FaqAccordion.vue` (new), `images/video-telematics-dashcam-road.webp` (new)
+- `src/views/Faq.vue`, `src/router/index.js`, `src/views/Services.vue`, `src/components/Footer.vue`, `src/views/Pricing.vue`, `src/views/Home.vue`
+- `CHANGELOG.md`, `agents.md`
+
+**Why:**
+Requested by the user, with Verizon Connect as the preferred benchmark. Dashcams were already sold on the Pricing page but had no page explaining them.
+
+**Method:**
+Reused the shared page classes, `CTA`, Lucide icons and `v-reveal`. Extracted the existing FAQ accordion instead of writing a second one, so service pages can add FAQs with one component.
+
+**Verification:**
+- `npm run build` passes.
+- Headless Chrome at 1440, 820 and 390 px: no horizontal overflow, no broken images, one h1, 8 FAQ items; /faq still renders 10 items with the first open.
+- Full-page screenshots at 1440 and 390 px checked.
 
 ## Standing Instructions for ALL Future Agents
 

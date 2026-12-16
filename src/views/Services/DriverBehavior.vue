@@ -1,5 +1,6 @@
 <script setup>
 import CTA from '../../components/CTA.vue';
+import FaqAccordion from '../../components/FaqAccordion.vue';
 import { Award, Gauge, OctagonAlert, Timer, Trophy, Zap } from '@lucide/vue';
 import tripReportImage from '../../../images/reports.webp';
 
@@ -18,6 +19,39 @@ const benefits = [
   'Protect your brand by ensuring your branded vehicles are driven safely',
   'Extend the lifespan of your vehicles by minimizing harsh mechanical wear and tear',
   'Create a transparent, accountable, and responsible driving culture'
+];
+
+const faqs = [
+  {
+    q: "How is a driver’s score calculated?",
+    a: [
+      "The system records events such as harsh acceleration, harsh braking and speeding, converts each into penalty points according to your rules, and summarises them per vehicle, driver and day in the Eco Driving report."
+    ]
+  },
+  {
+    q: "Can I see where a violation happened?",
+    a: [
+      "Yes. The detailed report lists each violation with the measured value, the penalty points and the address, with a link that opens the location on the map."
+    ]
+  },
+  {
+    q: "How does the system know who was driving?",
+    a: [
+      "Drivers can be identified with an iButton key or RFID card read by the tracker, or by face on supported AI dashcams, so events are attributed to the right person."
+    ]
+  },
+  {
+    q: "Do I need extra hardware?",
+    a: [
+      "Speeding, harsh braking, acceleration and idling come from the GPS tracker. AI dashcams add distraction, phone use and fatigue alerts with video of each event."
+    ]
+  },
+  {
+    q: "Can I change what counts as a violation?",
+    a: [
+      "Yes. You set the thresholds and the penalty points for each rule, so scoring matches your company policy and vehicle types."
+    ]
+  }
 ];
 </script>
 
@@ -91,6 +125,15 @@ const benefits = [
         <ul class="check-list check-list--2col">
           <li v-for="benefit in benefits" :key="benefit">{{ benefit }}</li>
         </ul>
+      </div>
+    </section>
+
+    <section class="section-pad section-tint">
+      <div class="container">
+        <div class="section-header">
+          <h2>Driver behavior FAQ</h2>
+        </div>
+        <FaqAccordion :items="faqs" />
       </div>
     </section>
 

@@ -27,6 +27,7 @@
           <router-link to="/fleet-management">Fleet Management</router-link>
           <router-link to="/fuel-monitoring">Fuel Monitoring</router-link>
           <router-link to="/driver-behavior">Driver Behavior</router-link>
+          <router-link to="/video-telematics">Video Telematics</router-link>
           <router-link to="/telematics">Telematics</router-link>
           <router-link to="/vehicle-leasing-solution">Vehicle Leasing Solution</router-link>
         </div>

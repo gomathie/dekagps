@@ -1,5 +1,6 @@
 <script setup>
 import CTA from '../../components/CTA.vue';
+import FaqAccordion from '../../components/FaqAccordion.vue';
 import { BarChart3, Car, LayoutDashboard, MapPin, Package, Route, Smartphone, Target, UserCheck } from '@lucide/vue';
 import trackingImage from '../../../images/real-time-vehicle-tracking.webp';
 import alertsImage from '../../../images/photo_2025-05-14_00-31-08.webp';
@@ -32,6 +33,51 @@ const benefits = [
   'Better driver safety, enforced driving policies, and regulatory compliance',
   'Faster, informed decisions backed by real-time and historical telematics data',
   'More customer trust with precise dispatching and accurate arrival times'
+];
+
+const faqs = [
+  {
+    q: "How does a GPS tracker work?",
+    a: [
+      "The tracker determines its position from GPS satellites and sends it, with speed, ignition and sensor data, to the OneGPS platform over the mobile network. If no mobile connection is available, records are kept in the tracker’s memory and sent when the connection returns."
+    ]
+  },
+  {
+    q: "Can I replay where a vehicle has been?",
+    a: [
+      "Yes. Select a period to see the route on the map, then use the player to replay it with adjustable speed. Event markers show stops, speeding, fuel events and more along the way."
+    ]
+  },
+  {
+    q: "How long is location history kept?",
+    a: [
+      "By default, 365 days of history are available for reports and playback. Contact us if you need a longer period."
+    ]
+  },
+  {
+    q: "How do geofence alerts work?",
+    a: [
+      "Draw a zone on the map, such as a depot, customer site or restricted area, and choose which vehicles it applies to. You are notified by e-mail, SMS or push notification when a vehicle enters or leaves it."
+    ]
+  },
+  {
+    q: "Can I use trackers I already have?",
+    a: [
+      "Often, yes. The platform supports devices from many manufacturers, including Teltonika, Queclink, Suntech, Jointech, Topflytech and GoSafe. Send us the model and we will confirm."
+    ]
+  },
+  {
+    q: "Is there a mobile app?",
+    a: [
+      "Yes, for Android 10 or later and iOS 14 or later. It shows live locations, history, notifications and, with cameras installed, video."
+    ]
+  },
+  {
+    q: "What does GPS tracking cost?",
+    a: [
+      "GPS trackers start from GHC 690 as a one-time purchase, and plans start from GHC 180 per month. See the pricing page for all plans."
+    ]
+  }
 ];
 </script>
 
@@ -140,6 +186,15 @@ const benefits = [
         <ul class="check-list check-list--2col">
           <li v-for="benefit in benefits" :key="benefit">{{ benefit }}</li>
         </ul>
+      </div>
+    </section>
+
+    <section class="section-pad section-tint">
+      <div class="container">
+        <div class="section-header">
+          <h2>GPS tracking FAQ</h2>
+        </div>
+        <FaqAccordion :items="faqs" />
       </div>
     </section>
 

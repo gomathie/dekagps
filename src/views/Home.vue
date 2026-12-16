@@ -19,11 +19,11 @@ import Solutions from '../components/Solutions.vue';
 import CTA from '../components/CTA.vue';
 import industrialLogoFallback from '../../images/industrial-logo_logo2.webp';
 
-// Figures already stated on the site: About (15+ years, 24/7), Why partner
+// Figures already stated on the site: About (15+ years), support hours (Mon–Sat, 8am–6pm), Why partner
 // (support in English and French) and the API reference (74 v2 + 96 v3 endpoints).
 const stats = [
   { icon: History, value: '15+', label: 'Years in vehicle tracking and fleet management' },
-  { icon: Clock3, value: '24/7', label: 'Technical support' },
+  { icon: Clock3, value: 'Mon–Sat', label: 'Technical support, 8am–6pm' },
   { icon: Languages, value: 'EN · FR', label: 'Support in English and French' },
   { icon: Code2, value: '170', label: 'Documented REST API endpoints' }
 ]
@@ -40,7 +40,7 @@ const reasons = [
 const values = [
   { icon: Award, title: 'Experience', text: 'More than 15 years of experience in vehicle tracking and fleet management solutions.' },
   { icon: Wallet, title: 'Affordability', text: 'Dependable, high-quality GPS hardware and software that stays budget-friendly.' },
-  { icon: ShieldCheck, title: 'Advanced technologies', text: 'Telemetry integration, scalable architecture and dedicated 24/7 support in English and French.' }
+  { icon: ShieldCheck, title: 'Advanced technologies', text: 'Telemetry integration, scalable architecture and dedicated support in English and French.' }
 ]
 </script>
 
@@ -217,6 +217,7 @@ const values = [
   font-size: 2.4rem;
   font-weight: 700;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .stat span {
@@ -396,7 +397,7 @@ const values = [
 @media (max-width: 640px) {
   .stats { padding: 3rem 0; }
   .stat { padding: 1.25rem 1rem; }
-  .stat strong { font-size: 1.9rem; }
+  .stat strong { font-size: 1.6rem; }
   .why-partner { padding: 5rem 0; }
   .partner-grid { grid-template-columns: minmax(0, 1fr); }
   .install-cta__panel { padding: 2.25rem 1.5rem; }

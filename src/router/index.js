@@ -70,6 +70,17 @@ const routes = [
     }
   },
   {
+    path: '/video-telematics',
+    alias: '/services/video-telematics',
+    name: 'VideoTelematics',
+    component: () => import('../views/Services/VideoTelematics.vue'),
+    meta: {
+      title: 'Video Telematics',
+      description:
+        'AI dashcams with OneGPS: road and cabin video, live streaming, driver distraction and fatigue alerts, and GPS data on every frame. From GHC 1,550.'
+    }
+  },
+  {
     path: '/tracking-solutions',
     alias: '/services/tracking-solutions',
     name: 'TrackingSolutions',

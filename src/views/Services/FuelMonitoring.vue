@@ -1,5 +1,6 @@
 <script setup>
 import CTA from '../../components/CTA.vue';
+import FaqAccordion from '../../components/FaqAccordion.vue';
 import { Activity, Car, Droplets, History, PieChart, ShieldCheck } from '@lucide/vue';
 import fuelMonitoringImage from '../../../images/real-time-fuel-monitoring.webp';
 import fuelReportsImage from '../../../images/fuel-fillings-and-drain-detection.webp';
@@ -20,6 +21,39 @@ const sensors = [
   { img: levelSensorImage, title: 'Fuel level sensor', desc: 'Monitors the fuel level and its fluctuations in the tank. Interfaces with the GPS tracking device through a digital output.' },
   { img: consumptionSensorImage, title: 'Fuel consumption sensor', desc: "Monitors the amount of fuel flowing through a vehicle's fuel line. Widely used in rail, air, and maritime transportation." },
   { img: canBusImage, title: 'CAN bus integration', desc: "Transmits live fuel level information from the vehicle's onboard computer to the monitoring system. Simple to install and maintain." }
+];
+
+const faqs = [
+  {
+    q: "How does OneGPS detect fuel theft?",
+    a: [
+      "A fuel sensor reports the tank level continuously. When the level drops by more than the drain threshold you set, the system records a drain event, estimates the volume and marks the location on the map. A separate return-line check flags abnormal consumption while the vehicle is moving."
+    ]
+  },
+  {
+    q: "Which sensor do I need?",
+    a: [
+      "A capacitive fuel level sensor measures the level in the tank and is the usual choice for theft detection. A fuel consumption sensor measures the fuel flowing through the fuel line. Where the vehicle provides it, fuel data can also be read from the CAN bus without an extra sensor."
+    ]
+  },
+  {
+    q: "How accurate are the readings?",
+    a: [
+      "Each sensor is calibrated to the tank with a calibration table, and our digital fuel sensors are calibrated to ±1%. Smoothing and filtering settings remove small level changes caused by slopes or fuel movement, so they are not reported as drains."
+    ]
+  },
+  {
+    q: "How am I alerted to refuelling and drains?",
+    a: [
+      "Set up notifications for refuelling and drain events and receive them by e-mail, SMS or push notification on your phone. Each event is also listed in the fuel reports with its time, volume and location."
+    ]
+  },
+  {
+    q: "What does fuel monitoring cost?",
+    a: [
+      "Digital fuel sensors start from GHC 1,500 as a one-time purchase, installed by our technicians. Platform access follows the standard OneGPS plans on the pricing page."
+    ]
+  }
 ];
 </script>
 
@@ -120,6 +154,15 @@ const sensors = [
         <p class="text-center" style="margin-top: 2rem;">
           <router-link to="/pricing" class="btn-outline">See sensor prices</router-link>
         </p>
+      </div>
+    </section>
+
+    <section class="section-pad">
+      <div class="container">
+        <div class="section-header">
+          <h2>Fuel monitoring FAQ</h2>
+        </div>
+        <FaqAccordion :items="faqs" />
       </div>
     </section>
 
