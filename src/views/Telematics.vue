@@ -33,9 +33,9 @@ const benefits = [
 
 const gallery = [
   { src: new URL('../../images/truck-vehicle-with-trailers-background_600x316.webp', import.meta.url).href, alt: 'Fleet trucks' },
-  { src: new URL('../../images/bacf3db8-d48b-4a3c-b636-094978eeb601.jpeg', import.meta.url).href, alt: 'Connected vehicle' },
+  { src: new URL('../../images/bacf3db8-d48b-4a3c-b636-094978eeb601.webp', import.meta.url).href, alt: 'Connected vehicle' },
   { src: new URL('../../images/hitrcae.com-construction-500x332-1.webp', import.meta.url).href, alt: 'Construction equipment' },
-  { src: new URL('../../images/c7ae9ae9-f68f-421f-b86c-c06e4a318f81.jpeg', import.meta.url).href, alt: 'Fleet on the road' },
+  { src: new URL('../../images/c7ae9ae9-f68f-421f-b86c-c06e4a318f81.webp', import.meta.url).href, alt: 'Fleet on the road' },
   { src: new URL('../../images/06f687e3-15d6-4a37-b4e4-1b75687a8e69-500x332-1.webp', import.meta.url).href, alt: 'Waste management vehicle' }
 ];
 </script>
@@ -83,7 +83,7 @@ const gallery = [
           </div>
         </div>
         <div class="split__media">
-          <img src="../../images/V2X_-The-Basics-of-Connected-Vehicle-Technology.jpeg" alt="Connected vehicle technology" loading="lazy" />
+          <img src="../../images/V2X_-The-Basics-of-Connected-Vehicle-Technology.webp" alt="Connected vehicle technology" loading="lazy" />
         </div>
       </div>
     </section>

@@ -85,7 +85,7 @@ const channels = [
           </div>
         </div>
         <div class="split__media">
-          <img src="../../images/43a51143-ae94-484b-80fc-678003e5d160.jpeg" alt="OneGPS support engineers monitoring fleet dashboards" loading="lazy" />
+          <img src="../../images/43a51143-ae94-484b-80fc-678003e5d160.webp" alt="OneGPS support engineers monitoring fleet dashboards" loading="lazy" />
         </div>
       </div>
     </section>

@@ -2,13 +2,13 @@
 
 
 import CTA from '../components/CTA.vue';
-import webDesignImg from '../../images/Laptop-Screen.jpg';
-import transitImg from '../../images/images.jpg';
+import webDesignImg from '../../images/Laptop-Screen.webp';
+import transitImg from '../../images/images.webp';
 import connectedFleetImg from '../../images/2149093905-768x512.webp';
 import videoTelematicsImg from '../../images/BP-1-768x576.png';
 import assetMonitoringImg from '../../images/122698-768x512.webp';
 import aiTelematicsImg from '../../images/2151662975-768x512.webp';
-import valuePropositionImg from '../../images/Value-768x513.jpg';
+import valuePropositionImg from '../../images/Value-768x513.webp';
 
 /**
  * NOTE: individual article pages from the previous platform are still being

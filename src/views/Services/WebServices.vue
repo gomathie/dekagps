@@ -38,7 +38,7 @@ import CTA from '../../components/CTA.vue';
           </div>
         </div>
         <div class="visual-content">
-           <img src="../../../images/Web-Hosting-explained-for-beginners-_E2_80_93-Top-5-Web-Hosting-Providers.jpeg" alt="Web Development" style="width: 100%; border-radius: 12px;" @error="(e) => e.target.style.display='none'">
+           <img src="../../../images/Web-Hosting-explained-for-beginners-_E2_80_93-Top-5-Web-Hosting-Providers.webp" alt="Web Development" style="width: 100%; border-radius: 12px;" @error="(e) => e.target.style.display='none'">
         </div>
       </div>
       

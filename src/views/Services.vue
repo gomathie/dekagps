@@ -5,7 +5,7 @@ import trackingImg from '../../images/Comment-envoyer-votre-emplacement-par-SMS-
 import iotImg from '../../images/Modern-technologies_-Collage-with-yo-1.webp';
 import webImg from '../../images/Cursos-de-Desenvolvimento-Web.webp';
 import telematicsImg from '../../images/Is-Your-Fleet-Ready-for-GPS-Tracking-Solutions_-Find-Out-Why-Its-Crucial.webp';
-import maintenanceImg from '../../images/car-mechanic-green-screen-tablet.jpg';
+import maintenanceImg from '../../images/car-mechanic-green-screen-tablet.webp';
 import fuelImg from '../../images/driver-checking-stock-market-his-phone-while-car.webp';
 import driverImg from '../../images/autonomous-car-sensor-system-concept-safety-driverless-mode-car-control-1-scaled-1.webp';
 import leasingImg from '../../images/PTS-Vehicle-Hire-Berkshire-_-Ambulance-Hire-in-Berkshire.webp';
