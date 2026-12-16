@@ -3,17 +3,27 @@ import CTA from '../components/CTA.vue';
 </script>
 
 <template>
-  <div class="industries-page">
-    <header class="service-hero">
-      <div class="hero-content">
-        <div class="badge">INDUSTRIES</div>
-        <h1>Perfect Fit for <span class="highlight-gradient">Any Industry</span></h1>
-        <p class="subtitle">Leverage advanced telematics, IoT sensors, and data analytics to streamline operations, ensure compliance, and maximize safety across diverse sectors.</p>
-        <router-link to="/book-a-demo" class="btn-primary btn-large">Get Started</router-link>
+  <div class="page-wrap">
+    <section class="page-hero">
+      <div class="container">
+        <div class="page-hero__inner">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <router-link to="/">Home</router-link>
+            <span>/</span>
+            <span>Industries</span>
+          </nav>
+          <span class="eyebrow">Industries</span>
+          <h1>A perfect fit for any industry</h1>
+          <p class="subtitle">Leverage advanced telematics, IoT sensors, and data analytics to streamline operations, ensure compliance, and maximize safety across diverse sectors.</p>
+          <div class="hero-buttons">
+            <router-link to="/book-a-demo" class="btn-primary btn-large">Book a Demo</router-link>
+            <router-link to="/industries/perfect-fit" class="btn-secondary btn-large">How OneGPS Adapts</router-link>
+          </div>
+        </div>
       </div>
-    </header>
+    </section>
 
-    <section class="industries-details">
+    <section class="section-pad">
       <div class="container">
         <div class="benefits-grid">
           <div class="industry-card">
@@ -92,43 +102,14 @@ import CTA from '../components/CTA.vue';
       </div>
     </section>
     
-    <section class="cta-section">
-      <div class="cta-box glass-panel">
-        <h2>Find Your Industry Solution</h2>
-        <p>Contact us for a tailored fleet management plan.</p>
-        <div class="cta-buttons">
-           <router-link to="/book-a-demo" class="btn-primary btn-large">Book a Demo</router-link>
-        </div>
-      </div>
-    </section>
+    <CTA
+      title="Find your industry solution"
+      text="Contact us for a tailored fleet management plan."
+    />
   </div>
 </template>
 
 <style scoped>
-.service-hero {
-  padding: 8rem 2rem 4rem;
-  max-width: 1200px;
-  margin: 0 auto;
-  text-align: center;
-}
-.badge {
-  display: inline-block;
-  padding: 4px 12px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 1px;
-  margin-bottom: 1rem;
-  color: var(--text-muted);
-}
-.industries-details {
-  padding: 2rem 2rem 6rem;
-}
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-}
 .benefits-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -163,14 +144,5 @@ import CTA from '../components/CTA.vue';
   font-size: 0.95rem;
   margin-bottom: 1.5rem;
   flex-grow: 1;
-}
-.learn-more {
-  color: var(--primary-color);
-  font-weight: 600;
-  text-decoration: none;
-  font-size: 0.9rem;
-}
-.learn-more:hover {
-  text-decoration: underline;
 }
 </style>

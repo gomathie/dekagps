@@ -928,6 +928,54 @@ Reused existing page classes (page-hero, card, card__icon, split, check-list, v-
 - Headless Chrome at 1440, 820 and 390 px: no horizontal overflow, both photos load, all 10 reveal elements appear on scroll, contact buttons 40 px (44 px on phones); /contact shows the support link; navbar has no Technical Support or Privacy Policy entry.
 - `npm run build` passes.
 
+**Date:** 2026-12-17
+
+**Agent Action:** Moved the remaining legacy service/industry pages to the shared page layout.
+
+**What was done:**
+- Rewrote `FleetManagement.vue`, `FuelMonitoring.vue`, `DriverBehavior.vue`, `TrackingSolutions.vue`, `IoTSmartHomes.vue`, `WebServices.vue` and `Industries/SmartFarming.vue` on the shared classes (`page-hero`, `split`, `card` + `card__icon` with Lucide icons, `steps`, `check-list`, `metric-strip`, `quote-card`) and the shared `CTA` component with per-page props. Each page lost about 150 lines of private CSS and its hand-built CTA box. Copy was preserved; content lives in arrays in the script block.
+- `Industries.vue`: hero and CTA moved to the shared components; its private `.learn-more` override was removed so the global one applies.
+- `Telematics.vue`: the extra "Unlock" band merged into the CTA props; hero secondary button is See Pricing.
+- `VehicleLeasing.vue`: LeaseControl renamed OneGPS Lease (looked like a source-vendor product name).
+- `style.css`: `.check-list--2col` (two columns from 769 px), `.steps strong` (step title), gold colour for `.card__icon`, `.card .learn-more` spacing, `height: auto` on `.split__media img` (root cause of stretched images whenever an img had width/height attributes). Removed the now-unused `.stats-row`/`.stat-*` rules. `.service-hero` stays: Pricing still uses it.
+- Images no longer imported were deleted afterwards with the other unused images (see the next entry).
+
+**Files changed:**
+- `src/views/Services/{FleetManagement,FuelMonitoring,DriverBehavior,TrackingSolutions,IoTSmartHomes,WebServices}.vue`, `src/views/Industries/SmartFarming.vue`, `src/views/Industries.vue`, `src/views/Telematics.vue`, `src/views/VehicleLeasing.vue`, `src/style.css`, `CHANGELOG.md`, `agents.md`
+
+**Why:**
+A site review against leading fleet SaaS sites (Samsara, Geotab, Verizon Connect, Teletrac Navman; Dribbble/Behance/Land-book block automated access) showed two page families: eight pages used an old centered hero with stock photos and one-sentence box grids, so the site felt like two websites. The user approved converting them.
+
+**Method:**
+Reused the layout of the newer pages (Telematics, Services, Contact) instead of creating new components. Product screenshots already in `images/` replace stock photos; the docs screenshots were rejected for marketing (sparse tables, annotation dots, some Russian text).
+
+**Verification:**
+- Headless Chrome on the 10 changed routes at 1440, 820 and 390 px: no horizontal overflow, no broken images, one h1 each; split images keep their aspect ratio.
+- `npm run build` passes.
+- Several product screenshots in `images/` show "© Gurtam", "Wialon Retranslator" or a "HITRACE" logo. The user decided (2026-12-17) to keep this branding: do not crop or edit it out of the marketing screenshots.
+
+**Date:** 2026-12-17
+
+**Agent Action:** Removed unsourced figures and unused images.
+
+**What was done:**
+- Removed performance claims with no source: Fleet Management metric strip (-25% / +30% / 99%), "99.9% uptime" on Tracking Solutions (now "Reliable connections"), and the Telematics quote ("cut fuel costs by 25%"); the Telematics benefits are now a two-column list. Kept product facts and offers (Premium 99.9% SLA, ±1% sensor calibration, 100,000+ record device memory, 20% annual discount) and company statements on the home page (15+ years, 24/7, 170 API endpoints counted from the API data).
+- Deleted 166 of 216 files in `images/` (18.2 MB) that no file in `src` (excluding generated docs/API data), `index.html` or `public/*.html|json|xml` referenced. All were tracked in git, so `git checkout <commit> -- images/<file>` restores one. Tools only use `public/docs-assets/images`.
+
+**Files changed:**
+- `src/views/Services/FleetManagement.vue`, `src/views/Services/TrackingSolutions.vue`, `src/views/Telematics.vue`, `images/` (166 deleted), `CHANGELOG.md`, `agents.md`
+
+**Why:**
+Requested by the user. Figures without a source should not appear as claims; the images folder was mostly leftovers from the previous site.
+
+**Method:**
+One Node pass collected every image file name and searched the project text for each; dynamic image paths were ruled out by grep (all images are static imports or literal paths).
+
+**Verification:**
+- `npm run build` passes.
+- Headless Chrome on 21 routes: 0 broken images.
+- Support languages: the user confirmed English and French only (2026-12-17); the home page and Telematics were updated to match.
+
 ## Standing Instructions for ALL Future Agents
 
 > **READ THIS BEFORE MAKING ANY CHANGES.**

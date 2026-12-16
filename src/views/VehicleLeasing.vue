@@ -13,7 +13,7 @@ const capabilities = [
   {
     label: 'Real-time vehicle tracking',
     img: trackingImg,
-    desc: "LeaseControl retrieves data from trackers and offers round-the-clock access to a vehicle's precise location."
+    desc: "OneGPS Lease retrieves data from trackers and offers round-the-clock access to a vehicle's precise location."
   },
   {
     label: 'Custom geofences',
@@ -23,7 +23,7 @@ const capabilities = [
   {
     label: 'Notifications',
     img: notificationsImg,
-    desc: 'Users select their preferred method of receiving messages from LeaseControl: push notifications, emails, or SMS.'
+    desc: 'Users select their preferred method of receiving messages from OneGPS Lease: push notifications, emails, or SMS.'
   },
   {
     label: 'Remote engine shut-off',
@@ -52,7 +52,7 @@ const activeTab = ref(0);
             <span>/</span>
             <span>Vehicle Leasing Solution</span>
           </nav>
-          <span class="eyebrow">LeaseControl</span>
+          <span class="eyebrow">OneGPS Lease</span>
           <h1>Vehicle Leasing GPS Tracking Solution: Lease Management</h1>
           <p class="subtitle">
             A dependable vehicle leasing solution for tracking locations and recovery.
@@ -78,13 +78,13 @@ const activeTab = ref(0);
             adequate support.
           </p>
           <p class="lead" style="margin-top: 1rem;">
-            This is where LeaseControl, an innovative auto leasing software, transforms the
+            This is where OneGPS Lease, an innovative auto leasing software, transforms the
             landscape. By incorporating telematics and IoT capabilities, it enhances the security of
             financed vehicles, safeguards dealers' profits, and delivers genuine business value.
           </p>
         </div>
         <div class="image-strip" style="grid-template-columns: 1fr;">
-          <img v-for="image in heroImages" :key="image" :src="image" alt="LeaseControl capability" loading="lazy" />
+          <img v-for="image in heroImages" :key="image" :src="image" alt="OneGPS Lease capability" loading="lazy" />
         </div>
       </div>
     </section>
@@ -97,7 +97,7 @@ const activeTab = ref(0);
         </div>
         <div>
           <p class="lead">
-            To facilitate quick onboarding and user-friendliness, LeaseControl offers powerful tools
+            To facilitate quick onboarding and user-friendliness, OneGPS Lease offers powerful tools
             for monitoring and managing a financed vehicle, including geofences, notifications and
             remote engine start/stop commands.
           </p>
@@ -119,7 +119,7 @@ const activeTab = ref(0);
             activate or deactivate the ignition if a borrower falls behind on their loan payments.
           </p>
           <p class="lead" style="margin-top: 1rem;">
-            LeaseControl can be accessed via the OneGPS app. Users can download the app at no cost to
+            OneGPS Lease can be accessed via the OneGPS app. Users can download the app at no cost to
             manage their vehicles remotely.
           </p>
           <router-link to="/contact" class="btn-outline btn-large" style="margin-top: 2rem;">
@@ -132,7 +132,7 @@ const activeTab = ref(0);
     <section class="section-pad">
       <div class="container">
         <div class="section-header">
-          <h2>Discover the capabilities of LeaseControl</h2>
+          <h2>Discover the capabilities of OneGPS Lease</h2>
           <p>Five tools that protect financed assets from handover to final payment.</p>
         </div>
 

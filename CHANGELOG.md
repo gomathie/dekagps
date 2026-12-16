@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Print support for the guide:** `@media print` rules in `src/style.css` replace the reference's separate print pages with clean black-on-white output (chrome, sidebar and pager hidden, figures and table rows kept off page boundaries).
 
 ### Changed
+- **Support languages:** the home page and Telematics now say support is in English and French (was "five languages" / "multilingual"), matching Book a Demo.
+- **Service and industry pages redesigned:** Fleet Management, Fuel Monitoring, Driver Behavior, Tracking Solutions, IoT & Smart Homes, Web Services, Smart Farming and the Industries overview now use the same layout as the rest of the site (left-aligned hero with Book a Demo and See Pricing, product screenshot beside the introduction, icon cards, numbered steps, two-column benefits, one closing call to action with the page's own wording). Stock hero photos were removed; product screenshots are used instead. Existing copy was kept.
+- **Telematics:** the "Unlock the full potential" band and the generic closing box were merged into one call to action; the hero's second button links to Pricing.
+- **Vehicle Leasing:** the product is called "OneGPS Lease" (was "LeaseControl").
 - **Technical Support page:** removed from the Resources menu and linked from the Contact page (Technical Support card). Rewritten: Lucide icon topic cards, a "Before you contact us" checklist, contact cards with direct WhatsApp/email/phone actions, and self-service links to Documentation, FAQ and API reference. New photos of African women on support calls (Unsplash License: Vitaly Gariev n1yI8oExVns; FOTOGRAFÍA EDITORIAL 0J47TNJn_rs). Removed the unsourced "98% satisfaction" and "multilingual support" claims.
 - **Navigation:** Privacy Policy removed from the Resources dropdown; it stays linked in the footer.
 - **Pricing hardware section:** grouped into "Tracking & sensors" and "Dashcams & video telematics". The single "AI Dual Dashcam from GHC 1,200" card became three dashcams: 2-channel GHC 1,550, 3-channel AI GHC 1,950, 4-channel AI mobile DVR GHC 5,900 (one-time). GPS trackers now from GHC 690 (was 450) and fuel sensors from GHC 1,500 (was 850).
@@ -67,6 +71,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Contact Form Honesty:** The form used to switch to a "request captured" success state without sending anything. It now only reports success after an accepted HTTP response; otherwise it explains the failure and offers the email fallback. The `:disabled` state of `.btn-primary` and link styling inside `.form-error` were added to `src/style.css` to support this.
 
 ### Fixed
+- **Images in split sections** were stretched when they had width/height attributes, because `.split__media img` set only the width; it now also sets `height: auto`.
+- **Driver Behavior** showed a farming field report as its driver-scoring image; it now shows a trip report.
 - **Phone screenshots in the documentation** were stretched to the full text column (about 1 650 px tall). Screenshots are now never wider than their own size, and consecutive phone screens sit side by side.
 - **Documentation page changes:** opening another page from the sidebar, the pager or a link now shows the new page at the start of its article instead of jumping back above the search and tabs, which made every click look like a full reload.
 - **Documentation navigation:**
@@ -97,6 +103,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Corrupted `README.md` (Git saw it as binary):** The file ended with a UTF-16LE fragment (`# dekagps`) and NUL bytes — an accidental PowerShell redirection artifact — which made Git classify the whole README as binary and hide it from diffs and review. The stray bytes were removed byte-precisely, so the README is valid UTF-8 and diffs as text again.
 
 ### Removed
+- **Unsourced performance figures:** -25% maintenance costs, +30% vehicle lifespan and 99% on-time schedule (Fleet Management), 99.9% uptime (Tracking Solutions), and the Telematics customer quote claiming a 25% fuel saving.
+- **Unused images:** 166 files in `images/` that no page, stylesheet or HTML file referenced (18.2 MB); 50 images remain.
 - **Documentation pages not offered by OneGPS:** Fuel (fuel-3), QR code, Rebranding, the Guarda, Driver and Tracker apps, the Telegram bot pages, the PTM task manager and its report type, and the garbage collection module. Mentions of them inside kept pages were removed by new importer `CONTENT_RULES`. The guide now has 521 pages in 11 sections; Mobile applications keeps only OneGPS Mobile.
 - **Version in documentation URLs and UI:** pages are at `/docs/:slug`; old `/docs/7.10/...` links redirect.
 - **Documentation pages:** "What's new in OneGPS 7.10" and "System requirements for a stand-alone server" (source release notes and self-hosting requirements). The guide now has 572 pages in 11 sections.

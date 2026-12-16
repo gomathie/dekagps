@@ -60,7 +60,7 @@ const gallery = [
           </p>
           <div class="hero-buttons">
             <router-link to="/book-a-demo" class="btn-primary btn-large">Request a Demo</router-link>
-            <router-link to="/technical-support" class="btn-secondary btn-large">Technical Support</router-link>
+            <router-link to="/pricing" class="btn-secondary btn-large">See Pricing</router-link>
           </div>
         </div>
       </div>
@@ -79,7 +79,7 @@ const gallery = [
           <div class="metric-strip" style="margin-top: 2rem;">
             <div class="metric"><strong>24/7</strong><span>Live visibility</span></div>
             <div class="metric"><strong>CAN</strong><span>Bus data support</span></div>
-            <div class="metric"><strong>5</strong><span>Support languages</span></div>
+            <div class="metric"><strong>EN · FR</strong><span>Support languages</span></div>
           </div>
         </div>
         <div class="split__media">
@@ -137,34 +137,21 @@ const gallery = [
     </section>
 
     <section class="section-pad">
-      <div class="container split">
-        <div>
+      <div class="container section-narrow">
+        <div class="section-header">
           <span class="eyebrow">Why it pays off</span>
-          <h2 class="section-title">Benefits of OneGPS Telematics</h2>
-          <ul class="check-list" style="margin-top: 1.75rem;">
-            <li v-for="benefit in benefits" :key="benefit">{{ benefit }}</li>
-          </ul>
+          <h2>Benefits of OneGPS Telematics</h2>
         </div>
-        <div class="quote-card">
-          <blockquote>
-            "The telematics insights from OneGPS helped us cut fuel costs by 25% and drastically
-            improved our driver performance."
-          </blockquote>
-          <cite>Tayo E. — Logistics Supervisor</cite>
-        </div>
+        <ul class="check-list check-list--2col">
+          <li v-for="benefit in benefits" :key="benefit">{{ benefit }}</li>
+        </ul>
       </div>
     </section>
 
-    <section class="section-pad section-tint">
-      <div class="container text-center">
-        <h2 class="section-title">Unlock the Full Potential of Your Fleet</h2>
-        <p class="lead" style="max-width: 620px; margin: 0 auto 2rem;">
-          Let's transform the way you monitor, manage, and maintain your vehicles.
-        </p>
-        <router-link to="/contact" class="btn-primary btn-large">Talk to an Expert</router-link>
-      </div>
-    </section>
-
-    <CTA />
+    <CTA
+      title="Unlock the full potential of your fleet"
+      text="Let's transform the way you monitor, manage, and maintain your vehicles."
+      secondary-label="Talk to an Expert"
+    />
   </div>
 </template>

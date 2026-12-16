@@ -1,235 +1,102 @@
 <script setup>
 import CTA from '../../components/CTA.vue';
+import { Award, Gauge, OctagonAlert, Timer, Trophy, Zap } from '@lucide/vue';
+import tripReportImage from '../../../images/reports.webp';
+
+const monitoring = [
+  { icon: Gauge, title: 'Speed monitoring', desc: 'Ensure compliance with road speed limits. The system triggers instant alerts for excessive speeding, allowing managers to intervene before costly fines or severe accidents occur.' },
+  { icon: OctagonAlert, title: 'Harsh braking detection', desc: 'Pinpoint dangerous, aggressive braking patterns. Use hard data to proactively coach drivers, improve road safety, and reduce wear on brake pads and rotors.' },
+  { icon: Zap, title: 'Rapid acceleration tracking', desc: 'Monitor jackrabbit starts and erratic acceleration. Eliminating this driving style cuts fuel waste and minimizes stress on the vehicle drivetrain.' },
+  { icon: Timer, title: 'Idle time monitoring', desc: 'Combat unnecessary fuel burn and emissions. Identify drivers who leave engines running during extended stops and enforce anti-idling policies.' },
+  { icon: Award, title: 'Safety scoring', desc: 'Automatically compile telemetry data into a straightforward 0-100 safety score for each driver, giving you a clear, objective benchmark of fleet risk.' },
+  { icon: Trophy, title: 'Driver ranking', desc: 'Foster healthy competition. Rank drivers on a leaderboard and reward your safest, most efficient operators.' }
+];
+
+const benefits = [
+  'Reduce accident rates, liability claims, and insurance premiums',
+  'Improve fleet-wide fuel efficiency by coaching out aggressive driving habits',
+  'Protect your brand by ensuring your branded vehicles are driven safely',
+  'Extend the lifespan of your vehicles by minimizing harsh mechanical wear and tear',
+  'Create a transparent, accountable, and responsible driving culture'
+];
 </script>
 
 <template>
-  <div class="service-page">
-    <header class="service-hero">
-      <div class="hero-content">
-        <div class="badge">SAFETY</div>
-        <h1>Driver Behavior <span class="highlight-gradient">Monitoring</span></h1>
-        <p class="subtitle">Assess driver performance by evaluating skills through penalty points for violations such as speeding, excessive acceleration, and harsh braking.</p>
-        <router-link to="/book-a-demo" class="btn-primary btn-large">Request a Demo</router-link>
-      </div>
-      <div class="hero-visual">
-         <img src="../../../images/freepik__adjust__45541.webp" alt="Driver Behavior" class="main-image">
-      </div>
-    </header>
-
-    <section class="service-section alternate-bg">
-      <div class="container layout-grid">
-        <div class="text-content">
-          <h2>Safety, Scoring & Risk Reduction</h2>
-          <p>Combine telematics metrics with intelligent scoring algorithms to benchmark driver performance. Reward safe driving and identify risk patterns before accidents occur.</p>
-          <div class="stats-row" style="margin-top: 2rem;">
-            <div class="stat-item highlight-box">
-              <span class="stat-label bold">Reduced Fuel Waste</span>
-              <p class="small-text">Curb aggressive acceleration and high-rev idling.</p>
-            </div>
-            <div class="stat-item highlight-box">
-              <span class="stat-label bold">Lower Insurance Risk</span>
-              <p class="small-text">Proven safety records lead to lower fleet premiums.</p>
-            </div>
+  <div class="page-wrap">
+    <section class="page-hero">
+      <div class="container">
+        <div class="page-hero__inner">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <router-link to="/">Home</router-link>
+            <span>/</span>
+            <router-link to="/services">Services</router-link>
+            <span>/</span>
+            <span>Driver Behavior</span>
+          </nav>
+          <span class="eyebrow">Safety</span>
+          <h1>Driver behavior monitoring</h1>
+          <p class="subtitle">
+            Assess driver performance with penalty points for violations such as speeding,
+            excessive acceleration, and harsh braking.
+          </p>
+          <div class="hero-buttons">
+            <router-link to="/book-a-demo" class="btn-primary btn-large">Book a Demo</router-link>
+            <router-link to="/pricing" class="btn-secondary btn-large">See Pricing</router-link>
           </div>
-        </div>
-        <div class="visual-content">
-           <img src="../../../images/report.webp" alt="Driver Scoring" style="width: 100%; border-radius: 12px;">
-        </div>
-      </div>
-      
-      <div class="container grid-3" style="margin-top: 4rem;">
-        <div class="benefit-card">
-          <h3>Speed Monitoring</h3>
-          <p>Ensure absolute compliance with road speed limits. Our system triggers instant alerts for excessive speeding, allowing managers to intervene before costly fines or severe accidents occur.</p>
-        </div>
-        <div class="benefit-card">
-          <h3>Harsh Braking Detection</h3>
-          <p>Pinpoint dangerous, aggressive braking patterns. Use hard data to proactively coach drivers, improve overall road safety, and significantly reduce wear and tear on brake pads and rotors.</p>
-        </div>
-        <div class="benefit-card">
-          <h3>Rapid Acceleration Tracking</h3>
-          <p>Monitor jackrabbit starts and erratic acceleration. Eliminating this aggressive driving style is proven to substantially cut fuel waste and minimize stress on the vehicle drivetrain.</p>
-        </div>
-        <div class="benefit-card">
-          <h3>Idle Time Monitoring</h3>
-          <p>Combat unnecessary fuel burn and emissions. Identify drivers who leave engines running during extended stops and enforce corporate anti-idling policies to drastically reduce overhead.</p>
-        </div>
-        <div class="benefit-card">
-          <h3>Safety Scoring</h3>
-          <p>Automatically compile comprehensive telemetry data into a straightforward 0-100 safety score for each driver, giving you a clear, objective benchmark of fleet risk levels.</p>
-        </div>
-        <div class="benefit-card">
-          <h3>Driver Ranking</h3>
-          <p>Foster a healthy culture of competition. Rank drivers on a dynamic leaderboard and introduce gamification to incentivize and reward your safest, most efficient operators.</p>
         </div>
       </div>
     </section>
 
-    <section class="service-section">
-      <div class="container text-center">
-        <h2>Key Benefits</h2>
-        
-        <div class="checklist dual-column">
-          <div class="check-item">
-            <span class="check-icon">✓</span>
-            <p>Dramatically reduce accident rates, liability claims, and insurance premiums</p>
-          </div>
-          <div class="check-item">
-            <span class="check-icon">✓</span>
-            <p>Improve fleet-wide fuel efficiency by coaching out aggressive driving habits</p>
-          </div>
-          <div class="check-item">
-            <span class="check-icon">✓</span>
-            <p>Enhance public brand reputation by ensuring your branded vehicles are driven safely</p>
-          </div>
-          <div class="check-item">
-            <span class="check-icon">✓</span>
-            <p>Extend the lifespan of your vehicles by minimizing harsh mechanical wear and tear</p>
-          </div>
-          <div class="check-item">
-            <span class="check-icon">✓</span>
-            <p>Create a transparent, accountable, and highly responsible corporate driving culture</p>
-          </div>
+    <section class="section-pad">
+      <div class="container split">
+        <div>
+          <span class="eyebrow">Scoring &amp; risk</span>
+          <h2 class="section-title">Safety, scoring and risk reduction</h2>
+          <p class="lead">
+            Combine telematics metrics with scoring rules to benchmark driver performance. Reward
+            safe driving and identify risk patterns before accidents occur.
+          </p>
+          <ul class="check-list" style="margin-top: 1.75rem;">
+            <li><strong>Reduced fuel waste:</strong> curb aggressive acceleration and high-rev idling.</li>
+            <li><strong>Lower insurance risk:</strong> proven safety records support lower fleet premiums.</li>
+          </ul>
+        </div>
+        <div class="split__media">
+          <img :src="tripReportImage" alt="OneGPS trip report with stops and durations on the map" width="1348" height="842" loading="lazy" />
         </div>
       </div>
     </section>
-    
-    <section class="cta-section">
-      <div class="cta-box glass-panel">
-        <h2>Improve Driver Safety Today</h2>
-        <p>Get real-time insights into driver performance and reduce fleet risk.</p>
-        <div class="cta-buttons">
-           <router-link to="/book-a-demo" class="btn-primary btn-large">Book a Demo</router-link>
+
+    <section class="section-pad section-tint">
+      <div class="container">
+        <div class="section-header">
+          <h2>What we monitor</h2>
+          <p>Every risky habit, measured the same way for every driver.</p>
+        </div>
+        <div class="grid-3">
+          <article v-for="item in monitoring" :key="item.title" v-reveal class="card">
+            <span class="card__icon" aria-hidden="true"><component :is="item.icon" :size="24" /></span>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.desc }}</p>
+          </article>
         </div>
       </div>
     </section>
+
+    <section class="section-pad">
+      <div class="container section-narrow">
+        <div class="section-header">
+          <h2>Key benefits</h2>
+        </div>
+        <ul class="check-list check-list--2col">
+          <li v-for="benefit in benefits" :key="benefit">{{ benefit }}</li>
+        </ul>
+      </div>
+    </section>
+
+    <CTA
+      title="Improve driver safety today"
+      text="Get real-time insights into driver performance and reduce fleet risk."
+    />
   </div>
 </template>
-
-<style scoped>
-.service-hero {
-  padding: 8rem 2rem 4rem;
-  max-width: 1200px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4rem;
-  align-items: center;
-}
-.badge {
-  display: inline-block;
-  padding: 4px 12px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 1px;
-  margin-bottom: 1rem;
-  color: var(--text-muted);
-}
-.main-image {
-  width: 100%;
-  border-radius: 16px;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-}
-.service-section {
-  padding: 6rem 2rem;
-}
-.alternate-bg {
-  background: var(--bg-darker);
-}
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-}
-.text-center {
-  text-align: center;
-}
-.layout-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4rem;
-  align-items: center;
-}
-.grid-3 {
-  gap: 2rem;
-}
-.benefit-card {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  padding: 2rem;
-  border-radius: 12px;
-  text-align: left;
-}
-/* Emoji clip-art icons were removed in favour of a gold accent rule so the
-   legacy service pages match the design system of the rest of the site. */
-.benefit-card h3::before {
-  content: '';
-  display: block;
-  width: 34px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--accent-gold);
-  margin-bottom: 1rem;
-}
-.highlight-box {
-  background: rgba(255, 255, 255, 0.05);
-  padding: 1rem;
-  border-radius: 8px;
-  border: 1px solid var(--border-light);
-  margin-bottom: 1rem;
-}
-.bold {
-  font-weight: bold;
-  color: var(--text-primary);
-  display: block;
-  margin-bottom: 0.5rem;
-}
-.small-text {
-  font-size: 0.9rem;
-  color: var(--text-muted);
-}
-.checklist {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  margin-top: 3rem;
-  max-width: 800px;
-  margin-left: auto;
-  margin-right: auto;
-}
-.dual-column {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
-}
-.check-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  text-align: left;
-  background: var(--glass-bg);
-  padding: 1.5rem;
-  border-radius: 8px;
-  border: 1px solid var(--glass-border);
-}
-.check-icon {
-  color: var(--accent-gold);
-  font-weight: bold;
-  margin-top: 2px;
-}
-@media (max-width: 768px) {
-  .service-hero {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2.5rem;
-    padding: 7rem 1.25rem 3rem;
-  }
-  .layout-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2.5rem;
-  }
-  .dual-column {
-    grid-template-columns: 1fr;
-  }
-}
-</style>

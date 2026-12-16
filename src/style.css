@@ -418,42 +418,6 @@ a {
   padding: 2rem 0;
 }
 
-.stats-row {
-  display: flex;
-  justify-content: center;
-  gap: 0;
-  max-width: 1140px;
-  margin: 0 auto;
-}
-
-.stat-item {
-  flex: 1;
-  text-align: center;
-  padding: 1rem 2rem;
-  border-right: 1px solid var(--border-light);
-}
-
-.stat-item:last-child {
-  border-right: none;
-}
-
-.stat-number {
-  display: block;
-  font-family: var(--font-serif);
-  font-size: 1.5625rem;
-  font-weight: 400;
-  color: var(--accent-gold);
-  margin-bottom: 0.25rem;
-}
-
-.stat-label {
-  font-size: 0.8125rem;
-  color: var(--accent-gold);
-  text-transform: uppercase;
-  line-height: 1.2;
-  letter-spacing: 0.4px;
-}
-
 /* ─── FEATURE / SOLUTION CARDS ─── */
 .features-grid,
 .solutions-grid {
@@ -524,6 +488,11 @@ a {
   display: inline-block;
   padding-bottom: 4px;
   transition: var(--transition-fast);
+}
+
+.card .learn-more {
+  margin-top: 1rem;
+  align-self: flex-start;
 }
 
 .learn-more:hover {
@@ -871,16 +840,6 @@ a {
     grid-column: 1 / -1;
     padding-right: 0;
   }
-
-  .stats-row {
-    flex-wrap: wrap;
-  }
-
-  .stat-item {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 1rem 0.75rem;
-  }
 }
 
 @media (max-width: 768px) {
@@ -906,20 +865,6 @@ a {
   .features-grid,
   .solutions-grid {
     grid-template-columns: 1fr;
-  }
-
-  .stats-row {
-    flex-direction: column;
-  }
-
-  .stat-item {
-    border-right: none;
-    border-bottom: 1px solid var(--border-light);
-    padding: 1rem;
-  }
-
-  .stat-item:last-child {
-    border-bottom: none;
   }
 
   .footer-content {
@@ -1069,6 +1014,7 @@ a {
 
 .split__media img {
   width: 100%;
+  height: auto;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
   display: block;
@@ -1133,6 +1079,7 @@ a {
   border-radius: var(--radius-md);
   background: rgba(230, 172, 3, 0.12);
   border: 1px solid var(--border-gold);
+  color: var(--accent-gold);
 }
 
 /* ─── CHECK / FEATURE LISTS ─── */
@@ -1159,6 +1106,14 @@ a {
   border-left: 2px solid var(--accent-gold);
   border-bottom: 2px solid var(--accent-gold);
   transform: rotate(-45deg);
+}
+
+/* Two columns from tablet width up, for longer benefit lists. */
+@media (min-width: 769px) {
+  .check-list--2col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
 }
 
 /* ─── STEP LIST ─── */
@@ -1196,6 +1151,15 @@ a {
   font-size: 0.85rem;
   color: var(--bg-primary);
   background: var(--accent-gold);
+}
+
+/* A step with a title and a description. */
+.steps strong {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  font-size: 1rem;
 }
 
 /* ─── STATS / METRIC STRIP ─── */

@@ -20,11 +20,11 @@ import CTA from '../components/CTA.vue';
 import industrialLogoFallback from '../../images/industrial-logo_logo2.webp';
 
 // Figures already stated on the site: About (15+ years, 24/7), Why partner
-// (five support languages) and the API reference (74 v2 + 96 v3 endpoints).
+// (support in English and French) and the API reference (74 v2 + 96 v3 endpoints).
 const stats = [
   { icon: History, value: '15+', label: 'Years in vehicle tracking and fleet management' },
-  { icon: Clock3, value: '24/7', label: 'Multilingual technical support' },
-  { icon: Languages, value: '5', label: 'Support languages for partners' },
+  { icon: Clock3, value: '24/7', label: 'Technical support' },
+  { icon: Languages, value: 'EN · FR', label: 'Support in English and French' },
   { icon: Code2, value: '170', label: 'Documented REST API endpoints' }
 ]
 
@@ -32,7 +32,7 @@ const reasons = [
   { icon: Layers, title: 'Fits any industry', text: 'From real-time fleet tracking to full digitalization and business intelligence, OneGPS adapts to the project in front of you.' },
   { icon: Plug, title: 'Seamless API integrations', text: 'Send processed data to visualization tools, ERP, BI and accounting systems through documented APIs.' },
   { icon: Cpu, title: 'Hardware-agnostic', text: 'Works with most GPS device models, from scooter trackers to multi-input devices with CAN bus and OBD support.' },
-  { icon: Headset, title: 'Technical consulting', text: 'Support in five languages, implementation assistance, expert-led training and certification for partners.' },
+  { icon: Headset, title: 'Technical consulting', text: 'Support in English and French, implementation assistance, expert-led training and certification for partners.' },
   { icon: BadgeCheck, title: 'White-labeling', text: 'Run the platform under the OneGPS brand, or under your own brand identity with a white-labeled solution.' },
   { icon: Users, title: 'OneGPS community', text: 'A network of telematics and IoT experts for knowledge exchange, technology sharing and problem-solving.' }
 ]
@@ -40,7 +40,7 @@ const reasons = [
 const values = [
   { icon: Award, title: 'Experience', text: 'More than 15 years of experience in vehicle tracking and fleet management solutions.' },
   { icon: Wallet, title: 'Affordability', text: 'Dependable, high-quality GPS hardware and software that stays budget-friendly.' },
-  { icon: ShieldCheck, title: 'Advanced technologies', text: 'Telemetry integration, scalable architecture and dedicated 24/7 multilingual support.' }
+  { icon: ShieldCheck, title: 'Advanced technologies', text: 'Telemetry integration, scalable architecture and dedicated 24/7 support in English and French.' }
 ]
 </script>
 
