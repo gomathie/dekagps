@@ -39,19 +39,21 @@
 
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
-import { execFile } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Jimp, ResizeStrategy } from 'jimp'
 import { createWorker } from 'tesseract.js'
+import { brandify, brandifyToken } from './white-label.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const ASSET_DIR = path.join(ROOT, 'public', 'docs-assets', 'images')
 const CACHE_DIR = path.join(ROOT, 'node_modules', '.cache', 'docs-rebrand')
 const CROP_DIR = path.join(CACHE_DIR, 'crops')
 const STATE_FILE = path.join(CACHE_DIR, 'state.json')
+const OCR_CACHE_DIR = path.join(CACHE_DIR, 'ocr')
 const EDIT_SCRIPT = path.join(ROOT, 'tools', 'rebrand-images.ps1')
 // Same encoder setting as tools/import-docs.mjs, so edited files stay in line.
 const JPEG_QUALITY = 72
@@ -207,15 +209,30 @@ function detectLogos(bm, g) {
       if (isPinBlue(bm.data[i], bm.data[i + 1], bm.data[i + 2])) corners++
     }
 
-    const sure = darkRatio >= 0.28 && ((best.score >= 0.55 && corners <= 2) || (best.score >= 0.42 && corners === 0))
+    // (no false match at 0.6 or above had more than 3% dark pixels)
+    const sure = (best.score >= 0.6 && darkRatio >= 0.2 && corners <= 2) ||
+      (darkRatio >= 0.28 && ((best.score >= 0.55 && corners <= 2) || (best.score >= 0.42 && corners === 0)))
     const maybe = !sure && best.score >= 0.38 && corners <= 1 && darkRatio >= 0.2
     if (!sure && !maybe) continue
+
+    // When the scale estimate is a little short, the word mark's last letter
+    // reaches past the template box: grow the box over that dark ink.
+    const x = Math.max(0, best.x)
+    let right = Math.min(bm.width, best.x + best.w)
+    const bandTop = best.y + Math.round(y0 * s), bandBottom = best.y + Math.round(y1 * s)
+    const inkAt = (col) => {
+      for (let yy = Math.max(0, bandTop); yy <= Math.min(g.h - 1, bandBottom); yy++) if (g.px[yy * g.w + col] < 110) return true
+      return false
+    }
+    for (let grown = 0; right < bm.width && grown < 6 * s && inkAt(right); grown++) right++
+    if (right > best.x + best.w) right = Math.min(bm.width, right + 1)
+
     found.push({
       kind: 'logo',
       action: sure ? 'edit' : 'review',
-      x: Math.max(0, best.x),
+      x,
       y: Math.max(0, best.y),
-      w: Math.min(best.w, bm.width - Math.max(0, best.x)),
+      w: right - x,
       h: Math.min(best.h, bm.height - Math.max(0, best.y)),
       scale: +s.toFixed(2),
       score: +best.score.toFixed(2),
@@ -243,6 +260,10 @@ function levenshtein(a, b) {
 // Real words one OCR edit away from "pilot" that must never be replaced.
 const NOT_PILOT = new Set(['plot', 'plots', 'pivot', 'pilaf', 'pinot'])
 const CYRILLIC = /[Ѐ-ӿ]/g
+// Cyrillic letters with no Latin look-alike. With the Russian model loaded,
+// Tesseract reads English words such as "Type", "CAN" or "Max" as "Туре",
+// "САМ", "Мах"; a word only counts as Cyrillic if it has one of these.
+const CYRILLIC_ONLY = /[БбГгДдЁёЖжЗзИиЙйЛлПпФфЦцЧчШшЩщЪъЫыЬьЭэЮюЯя]/
 
 /** Classifies one OCR word; `next` is the following word on the same line. */
 function classifyWord(word, next) {
@@ -252,27 +273,51 @@ function classifyWord(word, next) {
   const box = word.bbox
 
   const cyr = (raw.match(CYRILLIC) || []).length
-  if (cyr >= 3 && cyr / Math.max(1, letters.length) >= 0.6) {
+  if (cyr >= 3 && cyr / Math.max(1, letters.length) >= 0.6 && CYRILLIC_ONLY.test(raw)) {
     return { kind: 'cyrillic', action: conf >= 60 ? 'edit' : 'review', box, text: raw, conf }
   }
 
   if (!letters || /[Ѐ-ӿ]/.test(letters)) return null
   if (letters.includes('pilot') && letters !== 'pilot' && letters !== 'pilots') {
-    // compounds such as host names: replacing part of a word needs a human eye
-    return { kind: 'pilot', action: 'review', box, text: raw, conf }
+    // Compounds (host names, e-mail addresses, identifiers) get the same
+    // replacement as in the guide text; terms the rules do not cover, or a
+    // doubtful reading, are left for review.
+    const replacement = whiteLabelWord(raw)
+    const action = replacement !== raw && conf >= 80 ? 'edit' : 'review'
+    return { kind: 'pilot', action, box, text: raw, conf, replacement }
   }
-  if (letters.length < 4 || letters.length > 6 || NOT_PILOT.has(letters)) return null
-  const dist = Math.min(levenshtein(letters, 'pilot'), levenshtein(letters, 'pilots'))
   const nextIsTeam = next && /^team$/i.test(next.text.replace(/[^a-z]/gi, ''))
+  if ((letters.length < 4 && !nextIsTeam) || letters.length > 6 || NOT_PILOT.has(letters)) return null
+  const dist = Math.min(levenshtein(letters, 'pilot'), levenshtein(letters, 'pilots'))
   const pilot = (action) => ({ kind: 'pilot', action, box, text: raw, conf, withNext: nextIsTeam ? next : null })
   if (dist === 0 && conf >= 50) return pilot('edit')
   if (dist === 1 && (conf >= 60 || nextIsTeam)) return pilot('edit')
   if (dist === 2 && nextIsTeam && conf >= 40) return pilot('edit')
   if (dist <= 2 && conf >= 50) return pilot('review')
   // "<word> Team" is how extension authors are labelled; a badly misread
-  // "Pilot Team" (e.g. "Pact Team") is worth a look but not an automatic edit
-  if (nextIsTeam && /^p/.test(letters)) return pilot('review')
+  // "Pilot Team" ("Pact Team", "uot Team") is read again from a close-up
+  if (nextIsTeam && letters.length >= 2 && letters.length <= 6) return pilot('review')
   return null
+}
+
+/**
+ * The guide-text replacement for a compound OCR word. `brandify` is the text
+ * rule set (it protects URLs and e-mail hosts); identifiers such as
+ * `pilot_okdesk` need the file-name variant because `\b` does not separate
+ * `pilot` from `_`.
+ */
+function whiteLabelWord(raw) {
+  const text = brandify(raw)
+  if (text !== raw) return text
+  return /(^|_)pilot(_|$)/i.test(raw) ? brandifyToken(raw) : raw
+}
+
+/** "OneGPS" in the letter case of the word it replaces (PILOT -> ONEGPS). */
+function brandFor(word) {
+  const letters = word.replace(/[^a-z]/gi, '')
+  if (letters.length > 1 && letters === letters.toUpperCase()) return 'ONEGPS'
+  if (letters && letters === letters.toLowerCase()) return 'onegps'
+  return 'OneGPS'
 }
 
 function* ocrWords(data) {
@@ -283,17 +328,26 @@ function* ocrWords(data) {
   }
 }
 
-/** OCR of one region of `image`, upscaled by `scale`; hits are in image coordinates. */
-async function ocrRegion(worker, image, region, scale) {
-  const { width, height } = image.bitmap
-  const prepared = image.clone()
-    .crop(region)
+/**
+ * OCR of one region of `image`, upscaled by `scale`: lines of { text, confidence, bbox }.
+ * The full page gets a fixed contrast boost; a close-up is histogram-stretched
+ * instead, which recovers pale text on a tinted row (a selected list item)
+ * that Tesseract otherwise does not see at all.
+ */
+async function recognize(worker, image, region, scale, closeUp = false) {
+  // grey + contrast before upscaling: same result, a ninth of the pixels
+  const grey = image.clone().crop(region).greyscale()
+  const prepared = (closeUp ? grey.normalize() : grey.contrast(0.2))
     .resize({ w: Math.round(region.w * scale), h: Math.round(region.h * scale), mode: ResizeStrategy.BICUBIC })
-    .greyscale()
-    .contrast(0.2)
   const { data } = await worker.recognize(await prepared.getBuffer('image/png'), {}, { blocks: true })
+  return [...ocrWords(data)].map((words) => words.map(({ text, confidence, bbox }) => ({ text, confidence, bbox })))
+}
+
+/** Hits (in image coordinates) for OCR `lines` read from `region` at `scale`. */
+function classifyLines(lines, image, region, scale) {
+  const { width, height } = image.bitmap
   const hits = []
-  for (const words of ocrWords(data)) {
+  for (const words of lines) {
     words.forEach((word, i) => {
       const hit = classifyWord(word, words[i + 1])
       if (!hit) return
@@ -311,7 +365,7 @@ async function ocrRegion(worker, image, region, scale) {
         w: Math.min(width - x, region.x + Math.ceil(b.x1 / scale) + 1 - x),
         h: Math.min(height - y, region.y + Math.ceil(b.y1 / scale) + 1 - y),
         text: hit.text,
-        replacement: hit.withNext ? `OneGPS ${hit.withNext.text.replace(/[^a-z]/gi, '')}` : 'OneGPS',
+        replacement: hit.replacement ?? brandFor(hit.text) + (hit.withNext ? ` ${hit.withNext.text.replace(/[^a-z]/gi, '')}` : ''),
         detail: `OCR "${hit.text}${hit.withNext ? ' ' + hit.withNext.text : ''}" (${Math.round(hit.conf)}%)`
       })
     })
@@ -319,21 +373,37 @@ async function ocrRegion(worker, image, region, scale) {
   return hits
 }
 
-async function ocrImage(worker, image) {
+async function ocrImage(worker, image, hash) {
   const { width, height } = image.bitmap
   // Guide screenshots are downscaled to 900 px, so UI text is 5–8 px tall;
   // Tesseract needs it upscaled to read it at all.
-  const hits = await ocrRegion(worker, image, { x: 0, y: 0, w: width, h: height }, Math.min(3, 4000 / Math.max(width, height)))
-  // An uncertain word is read once more from a close-up crop, where small
+  const full = { x: 0, y: 0, w: width, h: height }
+  const scale = Math.min(3, 4000 / Math.max(width, height))
+  // The full-page pass is the slow part (up to ~30 s for a map screenshot), so
+  // its raw words are cached by image content: changing the rules does not
+  // need a new OCR pass.
+  const cacheFile = path.join(OCR_CACHE_DIR, `${hash}.json`)
+  let lines
+  if (existsSync(cacheFile)) lines = JSON.parse(await readFile(cacheFile, 'utf8'))
+  else {
+    lines = await recognize(worker, image, full, scale)
+    await writeFile(cacheFile, JSON.stringify(lines), 'utf8')
+  }
+  const hits = classifyLines(lines, image, full, scale)
+  // An uncertain "Pilot" is read once more from a close-up crop, where small
   // text is recognised far more reliably than in the whole screenshot.
-  return Promise.all(hits.map(async (hit) => {
-    if (hit.action !== 'review') return hit
+  // (Not done for Cyrillic: map screenshots hold dozens of tiny labels, and
+  // close-ups did not raise their confidence enough to justify the time.)
+  const out = []
+  for (const hit of hits) {
+    if (hit.kind !== 'pilot' || hit.action !== 'review') { out.push(hit); continue }
     const padX = hit.h * 3, padY = hit.h
     const x = Math.max(0, hit.x - padX), y = Math.max(0, hit.y - padY)
     const region = { x, y, w: Math.min(width - x, hit.w + 2 * padX), h: Math.min(height - y, hit.h + 2 * padY) }
-    const again = (await ocrRegion(worker, image, region, 6)).find((h) => h.kind === hit.kind && overlaps(h, hit))
-    return again?.action === 'edit' ? { ...again, detail: `${again.detail}, confirmed by close-up OCR` } : hit
-  }))
+    const again = classifyLines(await recognize(worker, image, region, 3, true), image, region, 3).find((h) => h.kind === hit.kind && overlaps(h, hit))
+    out.push(again?.action === 'edit' ? { ...again, detail: `${again.detail}, confirmed by close-up OCR` } : hit)
+  }
+  return out
 }
 
 // ---------------------------------------------------------------------------
@@ -487,6 +557,19 @@ async function saveCrop(image, hit, name) {
 
 const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 
+/** Low-confidence Cyrillic, one row per image: mostly map labels and OCR noise. */
+function cyrillicSection(rows) {
+  const perFile = new Map()
+  for (const r of rows) perFile.set(r.file, [...(perFile.get(r.file) ?? []), r])
+  const sorted = [...perFile].sort((a, b) => b[1].length - a[1].length)
+  return `
+    <h2>Low-confidence Cyrillic, not edited <small>(${rows.length} words in ${sorted.length} images)</small></h2>
+    <p>Mostly map labels and OCR noise. Images with many words are candidates for a new screenshot.</p>
+    ${sorted.length ? `<table><tr><th>Image</th><th>Words</th><th>Examples</th></tr>
+    ${sorted.map(([file, list]) => `<tr><td><a href="${escapeHtml(list[0].url)}">${escapeHtml(file)}</a></td><td>${list.length}</td>
+      <td>${escapeHtml(list.slice(0, 8).map((r) => r.detail.replace(/^OCR /, '')).join(', '))}</td></tr>`).join('')}</table>` : '<p>None.</p>'}`
+}
+
 async function writeReport(entries, summary) {
   const label = { logo: 'Logo', pilot: '"Pilot" text', cyrillic: 'Cyrillic text' }
   const section = (title, rows) => `
@@ -498,7 +581,8 @@ async function writeReport(entries, summary) {
 <style>body{font:14px system-ui,sans-serif;margin:2rem;color:#111}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:6px;vertical-align:top;text-align:left}img{max-width:320px;image-rendering:pixelated}small{color:#666}</style></head><body>
 <h1>User Guide screenshot rebrand report</h1>
 <p>${escapeHtml(summary)}</p>
-${section('Needs review (not edited)', entries.filter((e) => e.action === 'review'))}
+${section('Needs review (not edited)', entries.filter((e) => e.action === 'review' && e.kind !== 'cyrillic'))}
+${cyrillicSection(entries.filter((e) => e.action === 'review' && e.kind === 'cyrillic'))}
 ${section(DRY_RUN ? 'Would be edited (dry run)' : 'Edited', entries.filter((e) => e.action === 'edit'))}
 </body></html>`
   await writeFile(path.join(CACHE_DIR, 'report.html'), html, 'utf8')
@@ -509,8 +593,121 @@ ${section(DRY_RUN ? 'Would be edited (dry run)' : 'Edited', entries.filter((e) =
 // Main
 // ---------------------------------------------------------------------------
 
+const tessdata = path.join(CACHE_DIR, 'tessdata')
+
+async function startWorker() {
+  // Language data is downloaded once (tessdata CDN) and cached next to the
+  // report; Tesseract only writes that cache into an existing folder.
+  await mkdir(tessdata, { recursive: true })
+  const worker = await createWorker(['eng', 'rus'], 1, { cachePath: tessdata })
+  await worker.setParameters({ tessedit_pageseg_mode: '11' }) // sparse text: UI screenshots
+  return worker
+}
+
+/** Scans `files` in this process (one OCR worker); `onDone` is called per image. */
+async function scanFiles(files, onDone) {
+  const worker = USE_OCR && files.length ? await startWorker() : null
+  const entries = []
+  const jobs = []
+  const scanned = []
+  for (const { file, hash } of files) {
+    try {
+      const image = await Jimp.read(path.join(ASSET_DIR, file))
+      const bm = image.bitmap
+      const g = { w: bm.width, h: bm.height, px: new Float32Array(bm.width * bm.height) }
+      for (let p = 0; p < g.px.length; p++) g.px[p] = lum(bm.data, p * 4)
+
+      const hits = detectLogos(bm, g)
+      if (worker) {
+        // OCR reads the logo's word mark too; the logo edit already covers it.
+        for (const hit of await ocrImage(worker, image, hash)) if (!hits.some((h) => h.kind === 'logo' && overlaps(h, hit))) hits.push(hit)
+      }
+      const ops = planEdits(bm, hits)
+      let i = 0
+      for (const hit of hits) {
+        const id = `${file.replace(/\.[^.]+$/, '')}-${i++}`
+        entries.push({
+          file,
+          url: `../../../public/docs-assets/images/${file}`,
+          kind: hit.kind,
+          action: hit.action,
+          box: { x: hit.x, y: hit.y, w: hit.w, h: hit.h },
+          detail: hit.detail,
+          id,
+          // low-confidence Cyrillic is listed per image (maps hold hundreds), without crops
+          before: hit.kind === 'cyrillic' && hit.action === 'review' ? null : await saveCrop(image, hit, `${id}-before.png`)
+        })
+      }
+      if (ops.length) jobs.push({ file: path.join(ASSET_DIR, file), name: file, ops })
+      scanned.push([file, { hash, edited: ops.length > 0 }])
+    } catch (error) {
+      console.warn(`  ! ${file}: ${error.message}`)
+    }
+    onDone()
+  }
+  if (worker) await worker.terminate()
+  return { entries, jobs, scanned }
+}
+
+/**
+ * Child-process mode (`--shard=i/n`). Image decoding, upscaling and logo
+ * matching are CPU-bound JavaScript on the main thread, so a single process
+ * with many OCR workers is limited by that one thread; separate processes
+ * scale across cores instead.
+ */
+async function runShard() {
+  const [index, count] = String(args.get('shard')).split('/').map(Number)
+  const all = JSON.parse(await readFile(path.join(CACHE_DIR, 'shard-files.json'), 'utf8'))
+  const result = await scanFiles(all.filter((_, i) => i % count === index), () => process.stdout.write('.'))
+  await writeFile(path.join(CACHE_DIR, `shard-${index}.json`), JSON.stringify(result), 'utf8')
+}
+
+async function scanInShards(files) {
+  const count = Math.max(1, Math.min(10, os.cpus().length - 2, Math.ceil(files.length / 20)))
+  if (count === 1 || !USE_OCR) {
+    let done = 0
+    return scanFiles(files, () => { if (++done % 50 === 0) console.log(`  ${done}/${files.length} scanned`) })
+  }
+  // fill the language-data cache once, before the shards start
+  await (await startWorker()).terminate()
+  await writeFile(path.join(CACHE_DIR, 'shard-files.json'), JSON.stringify(files), 'utf8')
+
+  let done = 0
+  const started = Date.now()
+  const self = fileURLToPath(import.meta.url)
+  await Promise.all(Array.from({ length: count }, (_, index) => new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [self, `--shard=${index}/${count}`], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] })
+    child.stdout.on('data', (chunk) => {
+      for (const c of chunk.toString()) {
+        if (c !== '.') continue
+        if (++done % 100 === 0 || done === files.length) {
+          const left = ((Date.now() - started) / done) * (files.length - done)
+          console.log(`  ${done}/${files.length} scanned, ~${Math.round(left / 60000)} min left`)
+        }
+      }
+    })
+    // Tesseract prints informational notices on stderr; only real errors matter
+    child.stderr.on('data', (chunk) => {
+      for (const line of chunk.toString().split(/\r?\n/)) {
+        if (line && !/Estimating resolution|Line cannot be recognized|Image too small to scale|Detected \d+ diacritics/.test(line)) console.warn(`  [${index}] ${line}`)
+      }
+    })
+    child.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`scan process ${index} exited with ${code}`))))
+  })))
+
+  const merged = { entries: [], jobs: [], scanned: [] }
+  for (let index = 0; index < count; index++) {
+    const file = path.join(CACHE_DIR, `shard-${index}.json`)
+    const part = JSON.parse(await readFile(file, 'utf8'))
+    for (const key of Object.keys(merged)) merged[key].push(...part[key])
+    await rm(file, { force: true })
+  }
+  await rm(path.join(CACHE_DIR, 'shard-files.json'), { force: true })
+  return merged
+}
+
 async function main() {
-  await mkdir(CACHE_DIR, { recursive: true })
+  await mkdir(OCR_CACHE_DIR, { recursive: true })
   await rm(CROP_DIR, { recursive: true, force: true })
   await mkdir(CROP_DIR, { recursive: true })
 
@@ -519,7 +716,6 @@ async function main() {
     const saved = JSON.parse(await readFile(STATE_FILE, 'utf8'))
     if (saved.rules === RULES_VERSION) state = saved
   }
-  const saveState = () => writeFile(STATE_FILE, JSON.stringify(state), 'utf8')
 
   const all = (await readdir(ASSET_DIR)).filter((f) => /\.(jpe?g|png)$/i.test(f))
   const files = []
@@ -531,69 +727,9 @@ async function main() {
   }
   console.log(`${files.length} of ${all.length} screenshots to scan${DRY_RUN ? ' (dry run)' : ''}${USE_OCR ? '' : ', OCR off'}`)
 
-  const workerCount = USE_OCR ? Math.max(1, Math.min(6, os.cpus().length - 2, files.length)) : 0
-  const workers = []
-  for (let i = 0; i < workerCount; i++) {
-    // Language data is downloaded once (tessdata CDN) and cached next to the report.
-    const worker = await createWorker(['eng', 'rus'], 1, { cachePath: path.join(CACHE_DIR, 'tessdata') })
-    await worker.setParameters({ tessedit_pageseg_mode: '11' }) // sparse text: UI screenshots
-    workers.push(worker)
-  }
-
-  const entries = []
-  const jobs = []
-  const scanned = new Map()
-  let next = 0
-  let done = 0
-  const started = Date.now()
-
-  const scanOne = async (worker, { file, hash }) => {
-    const image = await Jimp.read(path.join(ASSET_DIR, file))
-    const bm = image.bitmap
-    const g = { w: bm.width, h: bm.height, px: new Float32Array(bm.width * bm.height) }
-    for (let p = 0; p < g.px.length; p++) g.px[p] = lum(bm.data, p * 4)
-
-    const hits = detectLogos(bm, g)
-    if (worker) {
-      // OCR reads the logo's word mark too; the logo edit already covers it.
-      for (const hit of await ocrImage(worker, image)) if (!hits.some((h) => h.kind === 'logo' && overlaps(h, hit))) hits.push(hit)
-    }
-    const ops = planEdits(bm, hits)
-    let i = 0
-    for (const hit of hits) {
-      const id = `${file.replace(/\.[^.]+$/, '')}-${i++}`
-      entries.push({
-        file,
-        url: `../../../public/docs-assets/images/${file}`,
-        kind: hit.kind,
-        action: hit.action,
-        box: { x: hit.x, y: hit.y, w: hit.w, h: hit.h },
-        detail: hit.detail,
-        id,
-        before: await saveCrop(image, hit, `${id}-before.png`)
-      })
-    }
-    if (ops.length) jobs.push({ file: path.join(ASSET_DIR, file), name: file, ops })
-    scanned.set(file, { hash, edited: ops.length > 0 })
-
-    if (++done % 50 === 0 || done === files.length) {
-      const rate = (Date.now() - started) / done
-      console.log(`  ${done}/${files.length} scanned, ${jobs.length} to edit, ~${Math.round(((files.length - done) * rate) / 60000)} min left`)
-    }
-  }
-
-  const loop = async (worker) => {
-    while (next < files.length) {
-      const item = files[next++]
-      try {
-        await scanOne(worker, item)
-      } catch (error) {
-        console.warn(`  ! ${item.file}: ${error.message}`)
-      }
-    }
-  }
-  await Promise.all(workerCount ? workers.map(loop) : [loop(null)])
-  await Promise.all(workers.map((w) => w.terminate()))
+  const { entries, jobs, scanned: scannedList } = await scanInShards(files)
+  entries.sort((a, b) => a.id.localeCompare(b.id))
+  const scanned = new Map(scannedList)
 
   let failed = 0
   if (!DRY_RUN && jobs.length) {
@@ -623,7 +759,7 @@ async function main() {
         ? createHash('sha1').update(await readFile(path.join(ASSET_DIR, file))).digest('hex')
         : info.hash
     }
-    await saveState()
+    await writeFile(STATE_FILE, JSON.stringify(state), 'utf8')
   }
 
   const count = (kind, action) => entries.filter((e) => e.kind === kind && e.action === action).length
@@ -637,7 +773,7 @@ async function main() {
   if (failed) process.exitCode = 1
 }
 
-main().catch((error) => {
+;(args.has('shard') ? runShard() : main()).catch((error) => {
   console.error(error)
   process.exitCode = 1
 })

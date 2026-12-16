@@ -107,7 +107,9 @@ function Draw-Logo($graphics, $op) {
 }
 
 # Replacement word in the sampled text colour, with the cap height and
-# baseline of the original letters, shrunk if it would run into the next word.
+# baseline of the original letters. "OneGPS" is wider than "Pilot": when it
+# would run into the next word it is first narrowed (down to 70 % width, which
+# keeps it legible at screenshot sizes) and only then made smaller.
 function Draw-Word($graphics, $op) {
     Fill-Box $graphics $op ([System.Drawing.ColorTranslator]::FromHtml($op.bg))
     $style = if ($op.bold) { [System.Drawing.FontStyle]::Bold } else { [System.Drawing.FontStyle]::Regular }
@@ -116,19 +118,25 @@ function Draw-Word($graphics, $op) {
     $em = [single]($capHeight / 0.7)
     $maxWidth = [single]($op.maxW - 1)
     $font = New-Object System.Drawing.Font($uiFont, $em, $style, [System.Drawing.GraphicsUnit]::Pixel)
-    $size = Get-TextSize $graphics $op.text $font
-    if ($size.Width -gt $maxWidth) {
+    $width = (Get-TextSize $graphics $op.text $font).Width
+    $narrow = [single]1
+    if ($width -gt $maxWidth) { $narrow = [single][Math]::Max(0.7, $maxWidth / $width) }
+    if ($width * $narrow -gt $maxWidth) {
         $font.Dispose()
-        $em = [single]($em * $maxWidth / $size.Width)
+        $em = [single]($em * $maxWidth / ($width * $narrow))
         $font = New-Object System.Drawing.Font($uiFont, $em, $style, [System.Drawing.GraphicsUnit]::Pixel)
-        $size = Get-TextSize $graphics $op.text $font
     }
     try {
         $ff = $font.FontFamily
         $ascent = $em * $ff.GetCellAscent($style) / $ff.GetEmHeight($style)
         $baseline = [single]$op.ty + [single]$op.th
-        Draw-Text $graphics $op.text $font ([System.Drawing.ColorTranslator]::FromHtml($op.color)) ([single]$op.tx) ($baseline - $ascent)
-    } finally { $font.Dispose() }
+        $graphics.TranslateTransform([single]$op.tx, $baseline - $ascent)
+        $graphics.ScaleTransform($narrow, 1)
+        Draw-Text $graphics $op.text $font ([System.Drawing.ColorTranslator]::FromHtml($op.color)) 0 0
+    } finally {
+        $graphics.ResetTransform()
+        $font.Dispose()
+    }
 }
 
 # Pixelate by shrinking the region to a few blocks per line height and
