@@ -165,8 +165,6 @@ watch(
     top: 6.5rem;
     max-height: calc(100vh - 8rem);
     overflow-y: auto;
-    padding-left: 1rem;
-    border-left: 1px solid var(--border-light);
   }
 
   .docs-onpage ul {

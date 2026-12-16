@@ -247,11 +247,6 @@ a {
   font-size: 1rem;
 }
 
-.section-divider-left {
-  padding-left: 15px;
-  border-left: 2px solid var(--accent-copper);
-}
-
 /* ─── NAVBAR ─── */
 .navbar {
   position: fixed;
@@ -639,34 +634,6 @@ a {
   height: 2px;
   background: var(--accent-gold);
   margin: 15px auto;
-}
-
-/* ─── BENEFIT ITEMS ─── */
-.benefit-item {
-  display: flex;
-  gap: 1.25rem;
-  align-items: flex-start;
-  padding: 10px 0;
-}
-
-/* Fallback for benefit items that no longer render an icon image.
-   Components may override this rule with their own scoped styling. */
-.benefit-item {
-  border-left: 3px solid var(--accent-gold);
-  padding-left: 1.25rem;
-}
-
-.benefit-item h4 {
-  font-size: 1.375rem;
-  font-weight: 400;
-  letter-spacing: 1.2px;
-  color: var(--accent-gold);
-  margin-bottom: 0.5rem;
-}
-
-.benefit-item p {
-  font-size: 0.8125rem;
-  color: var(--text-primary);
 }
 
 /* ─── FOOTER ─── */
@@ -1584,12 +1551,24 @@ textarea.form-control {
 
 /* ─── QUOTE / TESTIMONIAL ─── */
 .quote-card {
-  border-left: 3px solid var(--accent-gold);
+  position: relative;
+  border: 1px solid var(--border-light);
   background: var(--glass-bg);
-  padding: 1.75rem 2rem;
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  padding: 2.75rem 2rem 1.75rem;
+  border-radius: var(--radius-md);
   max-width: 760px;
   margin: 0 auto;
+}
+
+.quote-card::before {
+  content: '\201C';
+  position: absolute;
+  top: 0.5rem;
+  left: 1.75rem;
+  color: var(--accent-gold);
+  font-family: Georgia, serif;
+  font-size: 3rem;
+  line-height: 1;
 }
 
 .quote-card blockquote {

@@ -13,6 +13,7 @@ export const DOCS_ROUTE_NAMES = new Set(['Docs', 'DocsVersion', 'DocsPage'])
 
 let pending = null
 let renderedPath = null
+let renderedAnchor = null
 
 function headingPosition(hash, smooth) {
   const element = document.getElementById(decodeURIComponent(hash.slice(1)))
@@ -25,26 +26,41 @@ function headingPosition(hash, smooth) {
   }
 }
 
+/**
+ * Where a new page opens when the reader comes from another documentation page:
+ * at the start of the content (`anchor`, minus its scroll-margin-top), not the
+ * top of the window. Jumping back above the search and tabs on every click made
+ * each page look as if the whole site had loaded again. A reader who is still
+ * above the content keeps their place.
+ */
+function contentTop(anchor) {
+  if (!anchor) return 0
+  const margin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0
+  const top = anchor.getBoundingClientRect().top + window.scrollY - margin
+  return Math.max(0, Math.min(window.scrollY, top))
+}
+
 // A new page or a Back/Forward step lands at once; 'instant' is explicit because
 // style.css makes the whole document scroll smoothly by default.
-function position(to, savedPosition, smooth) {
+function position(to, from, savedPosition, smooth, anchor) {
   if (savedPosition) return { ...savedPosition, behavior: 'instant' }
   if (to.hash) return headingPosition(to.hash, smooth)
-  return { top: 0, behavior: 'instant' }
+  const fromDocs = DOCS_ROUTE_NAMES.has(from.name)
+  return { top: fromDocs ? contentTop(anchor) : 0, behavior: 'instant' }
 }
 
 /** Called by the router for every navigation that ends on a documentation route. */
 export function docsScrollBehavior(to, from, savedPosition) {
   // Only the #hash changed: the page is already rendered, glide to the heading.
   if (from.path === to.path && DOCS_ROUTE_NAMES.has(from.name)) {
-    return position(to, savedPosition, true)
+    return position(to, from, savedPosition, true, renderedAnchor)
   }
-  if (renderedPath === to.path) return position(to, savedPosition, false)
+  if (renderedPath === to.path) return position(to, from, savedPosition, false, renderedAnchor)
 
   // A newer navigation replaces one that is still waiting for its content.
   pending?.resolve(false)
   return new Promise((resolve) => {
-    pending = { resolve, to, savedPosition }
+    pending = { resolve, to, from, savedPosition }
   })
 }
 
@@ -53,11 +69,15 @@ export function resetDocsRendered() {
   renderedPath = null
 }
 
-/** Docs.vue calls this once the content for `path` is in the DOM. */
-export function docsContentRendered(path) {
+/**
+ * Docs.vue calls this once the content for `path` is in the DOM; `anchor` is
+ * the element where the content starts.
+ */
+export function docsContentRendered(path, anchor) {
   renderedPath = path
+  renderedAnchor = anchor
   if (!pending || pending.to.path !== path) return
-  const { resolve, to, savedPosition } = pending
+  const { resolve, to, from, savedPosition } = pending
   pending = null
-  resolve(position(to, savedPosition, false))
+  resolve(position(to, from, savedPosition, false, anchor))
 }

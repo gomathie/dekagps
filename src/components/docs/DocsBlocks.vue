@@ -302,15 +302,19 @@ onBeforeUnmount(() => {
   margin: 1.5rem 0;
   padding: 1rem 1.25rem;
   border: 1px solid rgba(230, 172, 3, 0.25);
-  border-left: 3px solid var(--accent-gold);
   border-radius: var(--radius-md);
   background: rgba(230, 172, 3, 0.06);
 }
 
 .docs-callout__icon {
-  flex: 0 0 auto;
-  margin-top: 0.3rem;
+  flex: 0 0 1.75rem;
+  height: 1.75rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(230, 172, 3, 0.16);
   color: var(--accent-gold);
+  font-size: 0.85rem;
 }
 
 .docs-callout__body {
@@ -327,11 +331,23 @@ onBeforeUnmount(() => {
 }
 
 .docs-quote {
-  border-left: 3px solid var(--accent-gold);
-  background: rgba(230, 172, 3, 0.06);
-  padding: 1.25rem 1.5rem;
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  position: relative;
+  border: 1px solid var(--border-light);
+  background: rgba(230, 172, 3, 0.04);
+  padding: 1.25rem 1.5rem 1.25rem 3.25rem;
+  border-radius: var(--radius-md);
   margin-bottom: 1.5rem;
+}
+
+.docs-quote::before {
+  content: '\201C';
+  position: absolute;
+  top: 0.35rem;
+  left: 1rem;
+  color: var(--accent-gold);
+  font-family: Georgia, serif;
+  font-size: 2.75rem;
+  line-height: 1;
 }
 
 .docs-embed a {

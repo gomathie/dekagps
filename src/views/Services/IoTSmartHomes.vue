@@ -210,7 +210,7 @@ import CTA from '../../components/CTA.vue';
   background: rgba(255, 255, 255, 0.05);
   padding: 1rem;
   border-radius: 8px;
-  border-left: 4px solid var(--primary-color);
+  border: 1px solid var(--border-light);
   margin-bottom: 1rem;
 }
 .bold {

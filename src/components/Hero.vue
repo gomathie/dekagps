@@ -472,7 +472,7 @@ onUnmounted(() => {
 
 .app-unit.is-selected {
   background: rgba(230, 172, 3, 0.1);
-  box-shadow: inset 2px 0 0 var(--accent-gold);
+  box-shadow: 0 0 0 1px rgba(230, 172, 3, 0.55);
 }
 
 .app-unit strong {

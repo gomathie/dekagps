@@ -109,9 +109,9 @@ watch(() => props.versionId, () => { expanded.value = new Set() })
   padding: 0.2rem 0.35rem;
 }
 
+/* The open page is a solid gold pill with navy text, like the primary button. */
 .docs-sidebar__row.is-active {
-  background: rgba(230, 172, 3, 0.12);
-  box-shadow: inset 2px 0 0 var(--accent-gold);
+  background: var(--accent-gold);
 }
 
 .docs-sidebar__toggle {
@@ -144,9 +144,21 @@ watch(() => props.versionId, () => { expanded.value = new Set() })
   color: var(--accent-gold);
 }
 
-.docs-sidebar__row.is-active .docs-sidebar__link {
-  color: var(--accent-gold);
-  font-weight: 500;
+.docs-sidebar__link:focus-visible,
+.docs-sidebar__toggle:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.docs-sidebar__row.is-active .docs-sidebar__link,
+.docs-sidebar__row.is-active .docs-sidebar__toggle {
+  color: var(--bg-primary);
+  font-weight: 600;
+}
+
+.docs-sidebar__row.is-active .docs-sidebar__link:focus-visible {
+  outline-color: var(--text-primary);
 }
 
 .docs-sidebar__empty {

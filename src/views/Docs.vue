@@ -30,6 +30,7 @@ const page = ref(null)
 const isLoading = ref(false)
 const sidebarFilter = ref('')
 const isSidebarOpen = ref(false)
+const layout = ref(null)
 let loadedVersion = null
 
 const versionId = computed(() => {
@@ -136,7 +137,7 @@ watch(
     isSidebarOpen.value = false
     // The router waits for this before restoring a position or opening a #heading.
     await nextTick()
-    docsContentRendered(path)
+    docsContentRendered(path, layout.value)
   },
   { immediate: true }
 )
@@ -255,7 +256,7 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
-    <div class="container docs-layout">
+    <div ref="layout" class="container docs-layout">
       <aside
         ref="aside"
         class="docs-aside"
@@ -459,6 +460,8 @@ onBeforeUnmount(() => {
   align-items: start;
   /* vertical only: the container's own side padding keeps phone margins */
   padding-top: 3rem;
+  /* a new page opens here, just below the fixed navbar (see src/docs/scroll.js) */
+  scroll-margin-top: 4.5rem;
   padding-bottom: 6rem;
 }
 
