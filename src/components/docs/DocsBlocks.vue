@@ -6,13 +6,35 @@
  * Screenshots open in a lightbox — the mirrored images are downscaled to 900px
  * wide, which is too small to read UI labels on a phone.
  */
-import { onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import DocsInline from './DocsInline.vue'
 
 defineOptions({ name: 'DocsBlocks' })
 
-defineProps({
+const props = defineProps({
   blocks: { type: Array, default: () => [] }
+})
+
+/**
+ * Images are rendered as figure groups. Phone screenshots (portrait) that follow
+ * each other form one group and sit side by side, like the steps of a mobile
+ * flow, instead of one tall screenshot per row.
+ */
+const isPhoneShot = (block) => block.t === 'img' && block.h > block.w * 1.3
+
+const items = computed(() => {
+  const out = []
+  for (const block of props.blocks) {
+    if (block.t !== 'img') {
+      out.push(block)
+      continue
+    }
+    const phone = isPhoneShot(block)
+    const last = out[out.length - 1]
+    if (phone && last?.t === 'figures' && last.phone) last.images.push(block)
+    else out.push({ t: 'figures', phone, images: [block] })
+  }
+  return out
 })
 
 const zoomed = ref(null)
@@ -59,7 +81,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <template v-for="(block, index) in blocks" :key="index">
+  <template v-for="(block, index) in items" :key="index">
     <component
       :is="`h${block.lvl}`"
       v-if="block.t === 'h'"
@@ -84,19 +106,21 @@ onBeforeUnmount(() => {
       </li>
     </component>
 
-    <figure v-else-if="block.t === 'img'" class="docs-figure">
-      <button type="button" class="docs-figure__trigger" @click="openImage(block)">
-        <img
-          :src="block.src"
-          :alt="block.alt || ''"
-          :width="block.w"
-          :height="block.h"
-          loading="lazy"
-          decoding="async"
-        />
-      </button>
-      <figcaption v-if="hasCaption(block)">{{ block.alt }}</figcaption>
-    </figure>
+    <div v-else-if="block.t === 'figures'" class="docs-figures" :class="{ 'docs-figures--phone': block.phone }">
+      <figure v-for="(image, imageIndex) in block.images" :key="imageIndex" class="docs-figure">
+        <button type="button" class="docs-figure__trigger" @click="openImage(image)">
+          <img
+            :src="image.src"
+            :alt="image.alt || ''"
+            :width="image.w"
+            :height="image.h"
+            loading="lazy"
+            decoding="async"
+          />
+        </button>
+        <figcaption v-if="hasCaption(image)">{{ image.alt }}</figcaption>
+      </figure>
+    </div>
 
     <aside v-else-if="block.t === 'table' && tableKind(block) === 'callout'" class="docs-callout">
       <i class="fas fa-circle-info docs-callout__icon" aria-hidden="true"></i>
@@ -219,13 +243,29 @@ onBeforeUnmount(() => {
   margin-bottom: 0;
 }
 
-.docs-figure {
+.docs-figures {
   margin: 1.75rem 0;
 }
 
+/* Phone screenshots: shown at phone size, side by side when there are several. */
+.docs-figures--phone {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  align-items: flex-start;
+}
+
+.docs-figures--phone .docs-figure {
+  flex: 0 1 230px;
+  min-width: 0;
+}
+
+/* Never wider than the screenshot itself: stretching a 250px phone screen to
+   the column width made it taller than the window. */
 .docs-figure__trigger {
   display: block;
-  width: 100%;
+  width: fit-content;
+  max-width: 100%;
   padding: 0;
   border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
@@ -236,8 +276,13 @@ onBeforeUnmount(() => {
 
 .docs-figure__trigger img {
   display: block;
-  width: 100%;
+  max-width: 100%;
   height: auto;
+}
+
+.docs-figures--phone .docs-figure__trigger,
+.docs-figures--phone .docs-figure__trigger img {
+  width: 100%;
 }
 
 .docs-figure figcaption {

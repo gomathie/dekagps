@@ -6,7 +6,7 @@
  * Results are ranked: title start > title hit > heading hit > body hit, and each
  * result shows the text around the match so the query is recognisable.
  */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { docsPath, loadSearchIndex } from '../../docs/registry.js'
 
@@ -106,8 +106,6 @@ function select(result) {
   emit('navigate', result)
   reset()
 }
-
-watch(() => props.versionId, reset)
 
 function onDocumentClick(event) {
   if (!event.target.closest('.docs-search')) open.value = false

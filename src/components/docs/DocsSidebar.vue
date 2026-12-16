@@ -11,7 +11,6 @@ import { docsPath } from '../../docs/registry.js'
 defineOptions({ name: 'DocsSidebar' })
 
 const props = defineProps({
-  versionId: { type: String, required: true },
   entries: { type: Array, default: () => [] },
   activeSlug: { type: String, default: '' },
   filter: { type: String, default: '' }
@@ -57,8 +56,6 @@ watch(
   { immediate: true }
 )
 
-// A different version has an entirely different tree.
-watch(() => props.versionId, () => { expanded.value = new Set() })
 </script>
 
 <template>

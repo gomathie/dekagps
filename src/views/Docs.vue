@@ -1,6 +1,6 @@
 <script setup>
 /**
- * User guide (/docs, /docs/:version, /docs/:version/:slug).
+ * Documentation (/docs, /docs/:slug).
  *
  * The guide content is generated from the reference documentation export by
  * tools/import-docs.mjs; this view is the reader around it:
@@ -195,10 +195,6 @@ onBeforeUnmount(() => {
         </template>
 
         <div class="docs-hero__controls">
-          <div class="docs-version">
-            <span>Version</span>
-            <strong>{{ version.label }}</strong>
-          </div>
           <DocsSearch
             :version-id="versionId"
             :allowed-slugs="entrySlugs"
@@ -254,7 +250,6 @@ onBeforeUnmount(() => {
             :aria-label="`Filter ${sectionLabel} pages`"
           />
           <DocsSidebar
-            :version-id="versionId"
             :entries="entries"
             :active-slug="slug"
             :filter="sidebarFilter"
@@ -282,7 +277,6 @@ onBeforeUnmount(() => {
         <DocsArticle
           v-else-if="page"
           :page="page"
-          :version="version"
           :section-label="sectionLabel"
           :section-path="sectionPath"
           :previous="previous"
@@ -291,20 +285,19 @@ onBeforeUnmount(() => {
         />
 
         <div v-else-if="slug" class="docs-state">
-          <h2>This page is not part of version {{ version.label }}</h2>
+          <h2>This page is not in the documentation</h2>
           <p>
             It may have been renamed or removed from the guide.
           </p>
-          <router-link v-if="firstPage" :to="docsPath(versionId, firstPage.slug)" class="btn-primary">
-            Start reading the {{ version.label }} guide
+          <router-link v-if="firstPage" :to="docsPath(firstPage.slug)" class="btn-primary">
+            Start reading the documentation
           </router-link>
         </div>
 
         <div v-else class="docs-overview">
           <h2 class="section-title">Browse the documentation</h2>
           <p class="lead docs-overview__lead">
-            Version {{ version.label }} documents {{ entries.length }} guide pages across
-            {{ sections.length }} sections. New to OneGPS? Start with the first steps below, or search
+            {{ entries.length }} pages across {{ sections.length }} sections. New to OneGPS? Start with the first steps below, or search
             for a task.
           </p>
 
@@ -312,7 +305,7 @@ onBeforeUnmount(() => {
             <h3 class="docs-overview__heading">Start here</h3>
             <ol class="docs-overview__steps">
               <li v-for="entry in startHere" :key="entry.slug">
-                <router-link :to="docsPath(versionId, entry.slug)">{{ entry.title }}</router-link>
+                <router-link :to="docsPath(entry.slug)">{{ entry.title }}</router-link>
               </li>
             </ol>
           </template>
@@ -320,14 +313,14 @@ onBeforeUnmount(() => {
           <h3 class="docs-overview__heading">All sections</h3>
           <ul class="docs-overview__sections">
             <li v-for="entry in sections" :key="entry.slug">
-              <router-link :to="docsPath(versionId, entry.slug)">
+              <router-link :to="docsPath(entry.slug)">
                 {{ entry.title }}
                 <span>{{ pageCount(entry.pageCount) }}</span>
               </router-link>
             </li>
           </ul>
 
-          <router-link v-if="firstPage" :to="docsPath(versionId, firstPage.slug)" class="btn-primary">
+          <router-link v-if="firstPage" :to="docsPath(firstPage.slug)" class="btn-primary">
             Start with “{{ firstPage.title }}”
           </router-link>
         </div>
@@ -376,8 +369,7 @@ onBeforeUnmount(() => {
 }
 
 .docs-hero__controls {
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
+  max-width: 760px;
   gap: 1.5rem;
   align-items: end;
 }
@@ -404,23 +396,6 @@ onBeforeUnmount(() => {
 .docs-tabs a.is-active {
   border-bottom-color: var(--accent-gold);
   color: var(--accent-gold);
-}
-
-.docs-version span {
-  display: block;
-  font-family: var(--font-heading);
-  font-size: 0.7rem;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-bottom: 0.5rem;
-}
-
-.docs-version strong {
-  display: block;
-  color: var(--accent-gold);
-  font-size: 1.1rem;
-  padding: 0.6rem 0;
 }
 
 .docs-layout {
@@ -637,15 +612,6 @@ onBeforeUnmount(() => {
     top: 4.75rem;
     z-index: 10;
     background: var(--bg-primary);
-  }
-
-  .docs-hero__controls {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* the article breadcrumb already names the version */
-  .docs-hero--compact .docs-version {
-    display: none;
   }
 }
 

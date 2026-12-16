@@ -227,7 +227,6 @@ async function checkRender(version, entries) {
   }
 
   const sidebar = await render(DocsSidebar, {
-    versionId: version.id,
     entries,
     activeSlug: entries[0].slug,
     filter: ''
@@ -235,7 +234,6 @@ async function checkRender(version, entries) {
   if (!sidebar.includes('docs-sidebar__link')) fail(`${version.id}: the sidebar rendered no navigation`)
 
   const filtered = await render(DocsSidebar, {
-    versionId: version.id,
     entries,
     activeSlug: entries[0].slug,
     filter: 'fuel'
