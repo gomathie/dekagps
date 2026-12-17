@@ -1060,6 +1060,33 @@ Generator-level docs change with the checker updated to an explicit allowlist ra
 - Audit of /, /video-telematics, /fleet-management, /fuel-monitoring, /tracking-solutions, /pricing at 390, 820 and 1440 px: all OK.
 - Screenshots of the video wall (1440, 390) and Solutions (1440); /docs/concepts renders the three links to wialon.com, www.navixy.com and flespi.com.
 
+**Date:** 2026-12-17
+
+**Agent Action:** Removed dead code and a duplicate helper, with no behaviour change.
+
+**What was done:**
+- Deleted files nothing imports or links: `src/counter.js`, `src/assets/*` (Vite starter images), `public/icons.svg`, `src/components/Features.vue`, `src/components/api/ApiNavbar.vue`, and the docs recon pages `docs_contents.html`, `docs_home.html`, `drex_index.js`.
+- Removed the unused `CTA` import from `Pricing.vue` and `platformUrl` from `src/api/brand.js` (only ApiNavbar read it).
+- `src/style.css`: removed 178 lines of rules no template or component uses, with their keyframes and section comments; `.features-grid` dropped from shared selectors (`.solutions-grid` kept).
+- `visitStrings` was copied in `tools/import-api-reference.mjs` and `tools/check-api-reference.mjs`; it is now exported once from `tools/white-label.mjs`.
+- Checked and kept: all 8 dependencies are used; there are no feature flags (`VITE_CONTACT_ENDPOINT` is configuration); every component emit has a listener; scoped classes reported as unused are bound dynamically; `tools/docs-recon.ps1` and `tools/extract-page-content.ps1` are manual helpers still described in the docs.
+
+**Files changed:**
+- Deleted: the files above
+- `src/style.css`, `src/views/Pricing.vue`, `src/api/brand.js`, `tools/white-label.mjs`, `tools/import-api-reference.mjs`, `tools/check-api-reference.mjs`
+- `IMPLEMENTATION_PLAN.md`, `CHANGELOG.md`, `agents.md`
+
+**Why:**
+Requested by the user: remove code that brings no benefit without changing the application.
+
+**Method:**
+Searched every file, import, class and export for references (static imports, template classes, dynamic class bindings, HTML/public links) before deleting. A production build was saved before the changes and compared with the build after them.
+
+**Verification:**
+- `npm run build`, `npm run check:docs` and `npm run check:api` pass.
+- Built CSS 88,984 → 86,185 bytes; JS bundle unchanged apart from 36 bytes (`platformUrl`).
+- Overflow/button audit of 23 routes at 390 and 1440 px, and 3 at 820 px: all OK.
+
 ## Standing Instructions for ALL Future Agents
 
 > **READ THIS BEFORE MAKING ANY CHANGES.**

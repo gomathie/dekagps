@@ -6,6 +6,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { visitStrings } from './white-label.mjs'
 
 const sourceRoot = process.argv[2]
 if (!sourceRoot) throw new Error('Pass the api-documentor project path')
@@ -35,12 +36,6 @@ function whiteLabel(value) {
     return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, whiteLabel(child)]))
   }
   return value
-}
-
-function visitStrings(value, visit) {
-  if (typeof value === 'string') visit(value)
-  else if (Array.isArray(value)) value.forEach((child) => visitStrings(child, visit))
-  else if (value && typeof value === 'object') Object.values(value).forEach((child) => visitStrings(child, visit))
 }
 
 mkdirSync(outputDir, { recursive: true })

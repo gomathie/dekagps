@@ -126,3 +126,10 @@ export function brandify(value) {
 export function brandifyToken(value) {
   return brandify(value.replace(/(^|[^A-Za-z0-9])(pilot)(?=[^A-Za-z0-9]|$)/gi, (match, prefix) => prefix + 'OneGPS'))
 }
+
+/** Calls visit for every string in a JSON-like value (used by the API import and check). */
+export function visitStrings(value, visit) {
+  if (typeof value === 'string') visit(value)
+  else if (Array.isArray(value)) value.forEach((child) => visitStrings(child, visit))
+  else if (value && typeof value === 'object') Object.values(value).forEach((child) => visitStrings(child, visit))
+}

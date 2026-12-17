@@ -1,6 +1,7 @@
 /** Verifies the committed API v2/v3 datasets and white-label invariants. */
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { visitStrings } from './white-label.mjs'
 
 const datasets = [
   { file: 'v2.json', categories: 9, endpoints: 74 },
@@ -9,12 +10,6 @@ const datasets = [
 const failures = []
 const fail = (message) => failures.push(message)
 const FORBIDDEN = /naviafri|pilot|<?server_address>?/i
-
-function visitStrings(value, visit) {
-  if (typeof value === 'string') visit(value)
-  else if (Array.isArray(value)) value.forEach((child) => visitStrings(child, visit))
-  else if (value && typeof value === 'object') Object.values(value).forEach((child) => visitStrings(child, visit))
-}
 
 for (const expected of datasets) {
   const file = path.resolve('src', 'api', 'data', expected.file)

@@ -1,6 +1,5 @@
 <script setup>
 import { ref } from 'vue';
-import CTA from '../components/CTA.vue';
 
 const isAnnual = ref(false);
 </script>

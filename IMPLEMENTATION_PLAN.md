@@ -213,4 +213,4 @@ Additional checks performed:
 2. **Screenshots** — logos, product names and confident Russian text are white-labeled (D3). Left for manual handling: the review items and the retake list in the rebrand report. After a fresh image import (`import:docs -- --fresh`), run `rebrand:docs-images` again.
 3. **Repository size** — 72.5 MB of retained screenshots. `IMAGE_MAX_WIDTH` / `IMAGE_JPEG_QUALITY` control future image imports.
 4. **Re-import prerequisites** — the upstream export must be reachable; the cached HTML under `node_modules/.cache/docs-import` is not committed. The generated output *is* committed, so an import is only needed when the source content changes. Image optimisation additionally requires Windows PowerShell (D1).
-5. **Recon leftovers** — `docs_contents.html`, `docs_home.html` and `drex_index.js` in the repository root are saved reference pages from Step 3. Nothing references them; they can be deleted.
+5. **Recon leftovers** — `docs_contents.html`, `docs_home.html` and `drex_index.js` in the repository root were saved reference pages from Step 3. Nothing referenced them; they were deleted on 2026-12-17.

@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Print support for the guide:** `@media print` rules in `src/style.css` replace the reference's separate print pages with clean black-on-white output (chrome, sidebar and pager hidden, figures and table rows kept off page boundaries).
 
 ### Changed
+- `visitStrings` was defined twice (API import and API check); it now lives once in `tools/white-label.mjs`.
 - Prices are shown only on the Pricing page. Video Telematics hardware cards, FAQ cost answers (Video Telematics, Fuel Monitoring, Tracking Solutions), the home dashcam button and the /video-telematics meta description no longer state prices.
 - Home Solutions section redesigned: whole-card links, rounded icon tiles, category tags, white titles, an "Explore" footer with a circular arrow, and a "View all services" link. The shared `.solution-card` rules (gold bar, spaced gold titles) were detached; the component owns its styles.
 - `DashcamView` keeps its top bar on one line in small frames (container query hides the date).
@@ -117,6 +118,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Corrupted `README.md` (Git saw it as binary):** The file ended with a UTF-16LE fragment (`# dekagps`) and NUL bytes — an accidental PowerShell redirection artifact — which made Git classify the whole README as binary and hide it from diffs and review. The stray bytes were removed byte-precisely, so the README is valid UTF-8 and diffs as text again.
 
 ### Removed
+- **Dead code (no behaviour change):** unused files `src/counter.js`, `src/assets/` (Vite starter images), `public/icons.svg`, `src/components/Features.vue`, `src/components/api/ApiNavbar.vue` and the docs recon pages `docs_contents.html`, `docs_home.html`, `drex_index.js`; the unused `CTA` import in Pricing and `brand.platformUrl`; 178 lines of global CSS no template uses (`.gradient-text`, `.stats-bar`, `.feature-card`, `.about-*`, `.glass-card`, `.floating-badge`, `.pulse-ring`, `.dashboard-img`, `.form-row` and others, with their keyframes). Built CSS is 2.8 KB smaller.
 - Home stats band (years, support hours, languages, API endpoint count).
 - **Unsourced performance figures:** -25% maintenance costs, +30% vehicle lifespan and 99% on-time schedule (Fleet Management), 99.9% uptime (Tracking Solutions), and the Telematics customer quote claiming a 25% fuel saving.
 - **Unused images:** 166 files in `images/` that no page, stylesheet or HTML file referenced (18.2 MB); 50 images remain.
