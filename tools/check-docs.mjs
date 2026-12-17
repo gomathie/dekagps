@@ -57,6 +57,8 @@ const FORBIDDEN_SOURCE_REFS =
   /\b(?:docs\.)?pilot-gps\.(?:africa|com|ru)\b|\bpilot-telematics\.com\b|\bgithub\.com\/pilot-telematics\b/i
 const FORBIDDEN_BRAND_TEXT = /pilot/i
 const FORBIDDEN_SERVER_PLACEHOLDER = /<?server_address>?/i
+// The only outbound links allowed: the platforms the OneGPS engine runs on (About the platform).
+const ALLOWED_OUTBOUND_HOSTS = new Set(['wialon.com', 'www.navixy.com', 'flespi.com'])
 
 function generatedFiles(dir = GENERATED_DOCS_DIR, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -81,8 +83,9 @@ function checkWhiteLabelOutput() {
   for (const file of generatedFiles()) {
     const source = readFileSync(file, 'utf8')
     const relative = path.relative(ROOT, file)
-    const outbound = source.match(/"href":"https?:\/\//)
-    if (outbound) fail(`${relative}: generated docs must not contain outbound HTTP links`)
+    for (const [, host] of source.matchAll(/"href":"https?:\/\/([^/"]+)/g)) {
+      if (!ALLOWED_OUTBOUND_HOSTS.has(host)) fail(`${relative}: outbound link to ${host} is not allowed in generated docs`)
+    }
     const sourceRef = source.match(FORBIDDEN_SOURCE_REFS)
     if (sourceRef) fail(`${relative}: source-vendor reference remains (${sourceRef[0]})`)
     const brandText = source.match(FORBIDDEN_BRAND_TEXT)
@@ -164,6 +167,8 @@ async function checkReferences(version, entries) {
         } else if (link.anchor && !target.toc.some((heading) => heading.id === link.anchor)) {
           fail(`${version.id}/${entry.slug}: missing target ${link.v}/${link.page}#${link.anchor}`)
         }
+      } else if (link.external && ALLOWED_OUTBOUND_HOSTS.has(new URL(link.href).host)) {
+        // Allowed outbound link (checked against the same allowlist as the generated files).
       } else if (!link.href || !/^\/docs(?:\/?$|\/api\/v2#event-media-files$)/.test(link.href)) {
         fail(`${version.id}/${entry.slug}: unresolved link`)
       }

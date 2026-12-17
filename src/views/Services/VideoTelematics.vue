@@ -45,9 +45,9 @@ const features = [
 ];
 
 const hardware = [
-  { title: '2-Channel Dashcam', price: 'GHC 1,550', desc: 'Road-facing and cabin cameras for cars and vans. The simplest way to add incident evidence.' },
-  { title: '3-Channel AI Dashcam', price: 'GHC 1,950', desc: 'Three camera views with AI driver monitoring and ADAS alerts for distraction, fatigue and collision risk.' },
-  { title: '4-Channel AI Mobile DVR', price: 'GHC 5,900', desc: 'Up to four cameras for trucks, buses and heavy equipment that need road, cabin, side and rear coverage.' }
+  { title: '2-Channel Dashcam', desc: 'Road-facing and cabin cameras for cars and vans. The simplest way to add incident evidence.' },
+  { title: '3-Channel AI Dashcam', desc: 'Three camera views with AI driver monitoring and ADAS alerts for distraction, fatigue and collision risk.' },
+  { title: '4-Channel AI Mobile DVR', desc: 'Up to four cameras for trucks, buses and heavy equipment that need road, cabin, side and rear coverage.' }
 ];
 
 const steps = [
@@ -107,7 +107,7 @@ const faqs = [
   {
     q: 'What does video telematics cost?',
     a: [
-      'Cameras are a one-time hardware purchase: GHC 1,550 for a 2-channel dashcam, GHC 1,950 for a 3-channel AI dashcam and GHC 5,900 for a 4-channel AI mobile DVR. Live video, AI alerts and event clips in the platform are part of the Premium plan.'
+      'Cameras are a one-time hardware purchase, and current prices for each camera option are on the pricing page. Live video, AI alerts and event clips in the platform are part of the Premium plan.'
     ]
   }
 ];
@@ -262,19 +262,18 @@ const faqs = [
         <div class="section-header">
           <span class="eyebrow">Hardware</span>
           <h2>Choose your camera setup</h2>
-          <p>One-time hardware prices. Installation by certified technicians anywhere in Ghana.</p>
+          <p>Three camera options, installed by certified technicians anywhere in Ghana.</p>
         </div>
         <div class="grid-3">
           <article v-for="item in hardware" :key="item.title" v-reveal class="card">
             <h3>{{ item.title }}</h3>
-            <p class="video-price">{{ item.price }} <span>one-time</span></p>
             <p>{{ item.desc }}</p>
           </article>
         </div>
         <p class="video-note">
           Already have a OneGPS tracker? A camera can be linked to the same vehicle: the tracker
           keeps supplying telemetry and the camera adds video.
-          <router-link to="/pricing" class="learn-more">All hardware prices →</router-link>
+          <router-link to="/pricing" class="learn-more">See camera prices →</router-link>
         </p>
       </div>
     </section>
@@ -320,20 +319,6 @@ const faqs = [
   margin-top: 0.85rem;
   color: var(--text-secondary);
   font-size: 0.9rem;
-}
-
-.video-price {
-  font-family: var(--font-serif);
-  font-size: 1.5rem;
-  color: var(--accent-gold);
-  margin: 0.5rem 0 0.75rem;
-}
-
-.video-price span {
-  font-family: var(--font-body);
-  font-size: 0.8125rem;
-  color: var(--text-muted);
-  white-space: nowrap;
 }
 
 .video-note {

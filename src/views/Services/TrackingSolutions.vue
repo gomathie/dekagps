@@ -75,7 +75,7 @@ const faqs = [
   {
     q: "What does GPS tracking cost?",
     a: [
-      "GPS trackers start from GHC 690 as a one-time purchase, and plans start from GHC 180 per month. See the pricing page for all plans."
+      "GPS trackers are a one-time purchase, and plans are billed per vehicle, monthly or annually. See the pricing page for current plans and prices."
     ]
   }
 ];

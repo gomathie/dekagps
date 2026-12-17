@@ -106,7 +106,7 @@ const values = [
           </p>
           <div class="hero-buttons" style="margin-top: 2rem;">
             <router-link to="/video-telematics" class="btn-primary">Explore video telematics</router-link>
-            <router-link to="/pricing" class="btn-secondary">Dashcams from GHC 1,550</router-link>
+            <router-link to="/pricing" class="btn-secondary">See dashcam options</router-link>
           </div>
         </div>
         <DashcamView

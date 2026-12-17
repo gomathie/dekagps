@@ -107,9 +107,24 @@ const EXCLUDED_BRANCHES = new Set([
  *   { from, untilHeading } drop from the matching block up to the next heading,
  *   { item }            drop matching items from the page's lists,
  *   { row }             drop matching rows from the page's tables,
- *   { replace, with }   rewrite matching text inside the page's text runs.
+ *   { replace, with }   rewrite matching text inside the page's text runs,
+ *   { after, add }      insert the add blocks after the first matching block.
  */
 const CONTENT_RULES = new Map([
+  // OneGPS states which telematics platforms its engine runs on; these are the only outbound
+  // links allowed in the guide (see ALLOWED_OUTBOUND_HOSTS in tools/check-docs.mjs).
+  ['concepts', [{
+    after: /^OneGPS works with various types of sensors and cameras\b/,
+    add: [{ t: 'p', in: [
+      { t: 'text', v: 'The OneGPS engine runs on the ' },
+      { t: 'a', href: 'https://wialon.com/', external: true, in: [{ t: 'text', v: 'Wialon' }] },
+      { t: 'text', v: ', ' },
+      { t: 'a', href: 'https://www.navixy.com/', external: true, in: [{ t: 'text', v: 'Navixy' }] },
+      { t: 'text', v: ' and ' },
+      { t: 'a', href: 'https://flespi.com/', external: true, in: [{ t: 'text', v: 'Flespi' }] },
+      { t: 'text', v: ' telematics platforms.' }
+    ] }]
+  }]],
   ['mobile-applications', [
     { from: /^OneGPS Guarda\b/, images: 1 },
     { from: /^OneGPS Tracker/, images: 1 },
@@ -1021,6 +1036,12 @@ function applyContentRules(slug, blocks) {
   if (!rules) return blocks
   let out = blocks
   for (const rule of rules) {
+    if (rule.after) {
+      const index = out.findIndex((block) => rule.after.test(plainText([block])))
+      if (index < 0) throw new Error(`content rule for ${slug} matched nothing: ${rule.after}`)
+      out = [...out.slice(0, index + 1), ...structuredClone(rule.add), ...out.slice(index + 1)]
+      continue
+    }
     if (rule.replace) {
       let hits = 0
       const rewrite = (nodes) => {

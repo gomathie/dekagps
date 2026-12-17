@@ -77,7 +77,7 @@ const routes = [
     meta: {
       title: 'Video Telematics',
       description:
-        'AI dashcams with OneGPS: road and cabin video, live streaming, driver distraction and fatigue alerts, and GPS data on every frame. From GHC 1,550.'
+        'AI dashcams with OneGPS: road and cabin video, live streaming, driver distraction and fatigue alerts, and GPS data on every frame.'
     }
   },
   {
