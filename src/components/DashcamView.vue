@@ -1,7 +1,8 @@
 <script setup>
+import { computed } from 'vue';
 // A photo presented as a OneGPS camera frame: the same overlay fields the platform shows on
 // video (channel, date/time, GPS coordinates, speed), plus optional AI detection boxes.
-defineProps({
+const props = defineProps({
   src: { type: String, required: true },
   alt: { type: String, required: true },
   channel: { type: String, default: 'CH1 · Road' },
@@ -16,6 +17,10 @@ defineProps({
   width: { type: Number, default: 1200 },
   height: { type: Number, default: 800 }
 });
+
+// Small frames show only the clock, so the top bar stays on one line.
+const date = computed(() => props.time.split(' ')[0]);
+const clock = computed(() => props.time.split(' ').slice(1).join(' '));
 </script>
 
 <template>
@@ -31,7 +36,7 @@ defineProps({
         <span class="dashcam__rec"><i></i>REC</span>
         <span>{{ channel }}</span>
         <span class="dashcam__spacer"></span>
-        <span>{{ time }}</span>
+        <span><span class="dashcam__date">{{ date }} </span>{{ clock }}</span>
       </div>
 
       <span v-if="event" class="dashcam__event" :class="`dashcam__event--${tone}`">{{ event }}</span>
@@ -65,6 +70,7 @@ defineProps({
   box-shadow: var(--shadow-elevated);
   border: 1px solid var(--glass-border);
   aspect-ratio: 3 / 2;
+  container-type: inline-size;
 }
 
 .dashcam img {
@@ -107,6 +113,10 @@ defineProps({
 .dashcam__bar--bottom {
   bottom: 0;
   background: linear-gradient(to top, rgba(0, 0, 0, 0.6), transparent);
+}
+
+.dashcam__bar > span {
+  white-space: nowrap;
 }
 
 .dashcam__spacer { flex: 1; }
@@ -194,6 +204,11 @@ defineProps({
 .dashcam__corner--tr { top: 10px; right: 10px; border-top-width: 2px; border-right-width: 2px; }
 .dashcam__corner--bl { bottom: 10px; left: 10px; border-bottom-width: 2px; border-left-width: 2px; }
 .dashcam__corner--br { bottom: 10px; right: 10px; border-bottom-width: 2px; border-right-width: 2px; }
+
+@container (max-width: 440px) {
+  .dashcam__date { display: none; }
+  .dashcam__bar { padding: 0.95em 1.5em; gap: 0.6em; }
+}
 
 @keyframes dashcam-blink {
   to { visibility: hidden; }

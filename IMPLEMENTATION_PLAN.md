@@ -136,7 +136,7 @@ URL-like tokens are still protected from the generic word pass, because applying
 - source section IDs are associated with generated headings before paragraph regrouping, so section links reach the intended heading;
 - the stale Round Trips report reference is mapped to the existing timetable-adherence report page.
 
-`tools/check-docs.mjs` now enforces this rule by failing when generated docs contain outbound HTTP(S) `href` fields or source-vendor host references. The latest audit reports `0` outbound HTTP links and `0` source-vendor host references in `src/docs/**`.
+`tools/check-docs.mjs` now enforces this rule by failing when generated docs contain outbound HTTP(S) `href` fields or source-vendor host references. The one exception is an allowlist (`ALLOWED_OUTBOUND_HOSTS`): the About the platform page states that the OneGPS engine runs on Wialon, Navixy and Flespi and links to their sites. That sentence is added by the importer's `{ after, add }` content rule; any other outbound host fails the check. There are `0` source-vendor host references in `src/docs/**`.
 
 Screenshots are white-labeled separately by `tools/rebrand-images.mjs` (`npm run rebrand:docs-images`): the source logo is redrawn as the OneGPS header logo, the source product name is replaced with OneGPS, and confidently read Russian text is pixelated. Detection uses template matching (logo) and OCR (tesseract.js, English + Russian); pixels are edited in place by `tools/rebrand-images.ps1`. Uncertain matches are never edited: they are listed in `node_modules/.cache/docs-rebrand/report.html`, with low-confidence Russian text listed as screenshots to retake. The rest of the original product UI remains, because the screenshots are genuine and cannot be re-rendered.
 
@@ -193,7 +193,7 @@ npm run check:api   # 74 v2 + 96 v3 endpoints and OneGPS-only address checks
 - every article reference resolves to an available page and, when present, a real heading ID;
 - every heading anchor in the on-page navigation has a real target;
 - the sidebar renders entries and its filter returns matches;
-- generated docs contain no outbound HTTP(S) `href` fields and no source-vendor host references;
+- generated docs contain no outbound HTTP(S) `href` fields except the allowlisted Wialon, Navixy and Flespi links, and no source-vendor host references;
 - metadata, content, navigation and search files contain only the supported 7.10 guide;
 - representative linked headings, bullet references and the corrected timetable report reference render as clickable links.
 

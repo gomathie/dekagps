@@ -1032,6 +1032,34 @@ Reused `FaqAccordion`, `v-reveal` and the shared layout; one overlay component r
 - Overflow/button audit of 23 routes at 390 and 820 px: all OK (no overflow, no wrapped button labels, tap targets ≥ 44 px on phones).
 - Screenshots: Video Telematics frames and intro (1440 px), home video section (1440 and 390 px), Pricing cards and navbar buttons, Tracking Solutions FAQ.
 
+**Date:** 2026-12-17
+
+**Agent Action:** Home video wall and Solutions redesign, prices only on Pricing, Wialon/Navixy/Flespi in the docs About page.
+
+**What was done:**
+- **Home:** the stats band (the user said it was not needed) became a "See what your drivers see" video wall: a OneGPS Video "Live view" panel with four `DashcamView` screens from four vehicles (collision risk, driver identified, open road, interior). The separate single-frame video section further down was removed, since the wall replaces it. Unused icon imports and `.stats`/`.stat` CSS removed.
+- **Solutions:** rewritten as a data array rendered as whole-card `router-link`s with an icon tile, category tag, white title, description and an "Explore" footer with a circular arrow; "View all services" link below. Canonical routes (`/fleet-management` etc.) instead of the `/services/...` aliases. The gold bar and 1.3px-tracked gold titles came from global `.solution-card` rules shared with the unused `Features.vue`; `.solution-card` was removed from those selectors (`.feature-card` kept).
+- **Prices:** removed from every page except Pricing (Video Telematics cards, three FAQ answers, home button, /video-telematics meta). The /pricing meta description keeps its price.
+- **Docs About page:** the importer's `CONTENT_RULES` gained `{ after, add }`, used on `concepts` to insert "The OneGPS engine runs on the Wialon, Navixy and Flespi telematics platforms." with external links (`DocsInline` already opens `external` links in a new tab with `rel="noopener noreferrer"`). `check-docs.mjs` replaced the blanket outbound-link ban with `ALLOWED_OUTBOUND_HOSTS`, used by both the file scan and the rendered-link check. Regenerated from cache: only `chunk-000.js` and the search index changed.
+- **DashcamView:** `container-type: inline-size`; under 440 px the date is hidden and bar text does not wrap. Face box moved down so its label clears the top bar.
+
+**Files changed:**
+- `src/views/Home.vue`, `src/components/Solutions.vue`, `src/components/DashcamView.vue`, `src/style.css`, `images/dashcam-interior-highway.webp` (new)
+- `src/views/Services/{VideoTelematics,FuelMonitoring,TrackingSolutions}.vue`, `src/router/index.js`
+- `tools/import-docs.mjs`, `tools/check-docs.mjs`, `src/docs/content/7.10/chunk-000.js`, `src/docs/search/7.10.js`
+- `IMPLEMENTATION_PLAN.md`, `CHANGELOG.md`, `agents.md`
+
+**Why:**
+User requests: remove the stats band, modernize Solutions, more video telematics screens on the home page, prices only on Pricing for now, and state the platforms the engine runs on with clickable links.
+
+**Method:**
+Generator-level docs change with the checker updated to an explicit allowlist rather than disabled. Shared-rule cleanup instead of scoped overrides for the Solutions cards.
+
+**Verification:**
+- `npm run build` passes; `npm run check:docs` passes (521 pages, 8 rendered).
+- Audit of /, /video-telematics, /fleet-management, /fuel-monitoring, /tracking-solutions, /pricing at 390, 820 and 1440 px: all OK.
+- Screenshots of the video wall (1440, 390) and Solutions (1440); /docs/concepts renders the three links to wialon.com, www.navixy.com and flespi.com.
+
 ## Standing Instructions for ALL Future Agents
 
 > **READ THIS BEFORE MAKING ANY CHANGES.**

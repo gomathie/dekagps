@@ -2,12 +2,8 @@
 import {
   Award,
   BadgeCheck,
-  Clock3,
-  Code2,
   Cpu,
   Headset,
-  History,
-  Languages,
   Layers,
   Plug,
   ShieldCheck,
@@ -19,16 +15,10 @@ import Solutions from '../components/Solutions.vue';
 import CTA from '../components/CTA.vue';
 import DashcamView from '../components/DashcamView.vue';
 import roadTrucksImage from '../../images/dashcam-road-trucks-ahead.webp';
+import roadHighwayImage from '../../images/dashcam-road-open-highway.webp';
+import cabinDriverImage from '../../images/dashcam-cabin-driver.webp';
+import interiorImage from '../../images/dashcam-interior-highway.webp';
 import industrialLogoFallback from '../../images/industrial-logo_logo2.webp';
-
-// Figures already stated on the site: About (15+ years), support hours (Mon–Sat, 8am–6pm), Why partner
-// (support in English and French) and the API reference (74 v2 + 96 v3 endpoints).
-const stats = [
-  { icon: History, value: '15+', label: 'Years in vehicle tracking and fleet management' },
-  { icon: Clock3, value: 'Mon–Sat', label: 'Technical support, 8am–6pm' },
-  { icon: Languages, value: 'EN · FR', label: 'Support in English and French' },
-  { icon: Code2, value: '170', label: 'Documented REST API endpoints' }
-]
 
 const reasons = [
   { icon: Layers, title: 'Fits any industry', text: 'From real-time fleet tracking to full digitalization and business intelligence, OneGPS adapts to the project in front of you.' },
@@ -61,12 +51,74 @@ const values = [
       </div>
     </section>
 
-    <section class="stats" aria-label="OneGPS in numbers">
-      <div class="container stats-grid">
-        <div v-for="stat in stats" :key="stat.label" class="stat" v-reveal>
-          <component :is="stat.icon" :size="22" class="stat-icon" aria-hidden="true" />
-          <strong>{{ stat.value }}</strong>
-          <span>{{ stat.label }}</span>
+    <section class="video-wall-section" aria-labelledby="home-video-title">
+      <div class="container">
+        <div class="video-wall-head" v-reveal>
+          <div>
+            <p class="section-kicker">New · Video telematics</p>
+            <h2 id="home-video-title">See what your drivers see</h2>
+          </div>
+          <div>
+            <p>
+              AI dashcams add road and cabin video to OneGPS. Get an alert and a clip when there is a
+              collision risk, distraction or fatigue, with GPS position and speed on every frame.
+            </p>
+            <div class="video-wall-actions">
+              <router-link to="/video-telematics" class="btn-primary">Explore video telematics</router-link>
+              <router-link to="/pricing" class="btn-secondary">See dashcam options</router-link>
+            </div>
+          </div>
+        </div>
+
+        <div class="video-wall" v-reveal>
+          <div class="video-wall__bar">
+            <span class="video-wall__live"><i aria-hidden="true"></i>Live view</span>
+            <span>4 vehicles · 1 channel each</span>
+            <span class="video-wall__spacer"></span>
+            <span class="video-wall__brand">OneGPS Video</span>
+          </div>
+          <div class="video-wall__grid">
+            <DashcamView
+              :src="roadTrucksImage"
+              alt="Road camera of a truck: an oncoming truck in the lane, marked as a forward collision risk"
+              channel="Truck 07 · CH1 Road"
+              time="2026-12-17 07:42:18"
+              coords="N 5.5502°  W 0.4174°"
+              :speed="68"
+              event="Collision risk"
+              :boxes="[
+                { x: 36.5, y: 54, w: 11.5, h: 25, label: 'In lane' },
+                { x: 51.5, y: 56, w: 12, h: 23.5, tone: 'info' }
+              ]"
+            />
+            <DashcamView
+              :src="cabinDriverImage"
+              alt="Cabin camera of a car: the driver's face is detected and the driver is identified"
+              channel="Car 03 · CH2 Cabin"
+              time="2026-12-17 07:42:18"
+              coords="N 5.6037°  W 0.1870°"
+              :speed="42"
+              event="Driver identified"
+              tone="ok"
+              :boxes="[{ x: 17, y: 19, w: 20.5, h: 33, label: 'Face ID' }]"
+            />
+            <DashcamView
+              :src="roadHighwayImage"
+              alt="Road camera of a van on an open highway"
+              channel="Van 12 · CH1 Road"
+              time="2026-12-17 07:42:18"
+              coords="N 5.6142°  W 0.1987°"
+              :speed="84"
+            />
+            <DashcamView
+              :src="interiorImage"
+              alt="Interior camera of a car driving on a highway bridge"
+              channel="Car 09 · CH3 Interior"
+              time="2026-12-17 07:42:18"
+              coords="N 5.5719°  W 0.2368°"
+              :speed="57"
+            />
+          </div>
         </div>
       </div>
     </section>
@@ -92,37 +144,6 @@ const values = [
             <p>{{ reason.text }}</p>
           </article>
         </div>
-      </div>
-    </section>
-
-    <section class="section-pad section-tint" aria-labelledby="home-video-title">
-      <div class="container split">
-        <div v-reveal>
-          <p class="section-kicker">New · Video telematics</p>
-          <h2 id="home-video-title" class="section-title">See what your drivers see</h2>
-          <p class="lead">
-            AI dashcams add road and cabin video to OneGPS. Get an alert and a clip when there is a
-            collision risk, distraction or fatigue, with GPS position and speed on every frame.
-          </p>
-          <div class="hero-buttons" style="margin-top: 2rem;">
-            <router-link to="/video-telematics" class="btn-primary">Explore video telematics</router-link>
-            <router-link to="/pricing" class="btn-secondary">See dashcam options</router-link>
-          </div>
-        </div>
-        <DashcamView
-          v-reveal
-          :src="roadTrucksImage"
-          alt="Road camera view of an oncoming truck in the vehicle's lane, marked as a forward collision risk"
-          channel="CH1 · Road"
-          time="2026-12-17 07:42:18"
-          coords="N 5.5502°  W 0.4174°"
-          :speed="68"
-          event="Forward collision risk"
-          :boxes="[
-            { x: 36.5, y: 54, w: 11.5, h: 25, label: 'Vehicle in lane' },
-            { x: 51.5, y: 56, w: 12, h: 23.5, tone: 'info' }
-          ]"
-        />
       </div>
     </section>
 
@@ -219,44 +240,87 @@ const values = [
   filter: grayscale(0%) opacity(1);
 }
 
-/* ── Stats ── */
-.stats {
-  padding: 4.5rem 0;
+/* ── Video wall ── */
+.video-wall-section {
+  padding: 6rem 0;
   background: var(--bg-darker);
 }
 
-.stats-grid {
+.video-wall-head {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 3rem;
+  margin-bottom: 2.5rem;
 }
 
-.stat {
-  padding: 1.75rem 1.5rem;
+.video-wall-head h2 {
+  margin: 0;
+  font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+
+.video-wall-head p:not(.section-kicker) {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.video-wall-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.video-wall {
+  padding: 0.75rem;
+  border-radius: 20px;
   border: 1px solid var(--glass-border);
-  border-radius: 12px;
-  background: linear-gradient(180deg, rgba(0, 30, 56, 0.7), rgba(0, 23, 45, 0.35));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+  box-shadow: var(--shadow-elevated);
 }
 
-.stat-icon {
+.video-wall__bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.35rem 0.5rem 0.85rem;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+
+.video-wall__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(255, 59, 48, 0.12);
+  color: #ff6b61;
+  font-weight: 600;
+}
+
+.video-wall__live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff3b30;
+}
+
+.video-wall__spacer { flex: 1; }
+
+.video-wall__brand {
   color: var(--accent-gold);
-}
-
-.stat strong {
-  display: block;
-  margin: 1.1rem 0 0.35rem;
-  color: #fff;
   font-family: var(--font-heading);
-  font-size: 2.4rem;
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
+  font-weight: 600;
 }
 
-.stat span {
-  color: var(--text-muted);
-  font-size: 0.88rem;
-  line-height: 1.5;
+.video-wall__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
 }
 
 /* ── Why partner ── */
@@ -420,7 +484,7 @@ const values = [
 }
 
 @media (max-width: 992px) {
-  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .video-wall-head { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
   .why-grid { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
   .why-intro { position: static; }
   .about-grid { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
@@ -428,9 +492,10 @@ const values = [
 }
 
 @media (max-width: 640px) {
-  .stats { padding: 3rem 0; }
-  .stat { padding: 1.25rem 1rem; }
-  .stat strong { font-size: 1.6rem; }
+  .video-wall-section { padding: 4.5rem 0; }
+  .video-wall { padding: 0.5rem; border-radius: 16px; }
+  .video-wall__grid { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+  .video-wall__bar span:nth-child(2) { display: none; }
   .why-partner { padding: 5rem 0; }
   .partner-grid { grid-template-columns: minmax(0, 1fr); }
   .install-cta__panel { padding: 2.25rem 1.5rem; }

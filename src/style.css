@@ -439,8 +439,7 @@ a {
   gap: 1.5rem;
 }
 
-.feature-card,
-.solution-card {
+.feature-card {
   background: rgba(0, 23, 45, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.05);
   padding: 30px;
@@ -453,8 +452,7 @@ a {
   -webkit-backdrop-filter: blur(12px);
 }
 
-.feature-card:hover,
-.solution-card:hover {
+.feature-card:hover {
   transform: translateY(-6px);
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
   border-color: rgba(230, 172, 3, 0.3);
@@ -463,8 +461,7 @@ a {
 
 /* Emoji clip-art icons were removed site-wide: a gold accent rule above the
    card title keeps the same visual rhythm without relying on platform emoji. */
-.feature-card h3::before,
-.solution-card h3::before {
+.feature-card h3::before {
   content: '';
   display: block;
   width: 34px;
@@ -474,16 +471,14 @@ a {
   margin-bottom: 1rem;
 }
 
-.feature-card h3,
-.solution-card h3 {
+.feature-card h3 {
   margin-bottom: 0.5rem;
   font-size: 1rem;
   letter-spacing: 1.3px;
   color: var(--accent-gold);
 }
 
-.feature-card p,
-.solution-card p {
+.feature-card p {
   color: var(--text-primary);
   font-size: 0.8125rem;
   margin-bottom: 1.5rem;

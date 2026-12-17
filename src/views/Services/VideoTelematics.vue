@@ -215,7 +215,7 @@ const faqs = [
               :speed="68"
               event="Driver identified"
               tone="ok"
-              :boxes="[{ x: 17, y: 15, w: 20.5, h: 37, label: 'Face ID' }]"
+              :boxes="[{ x: 17, y: 19, w: 20.5, h: 33, label: 'Face ID' }]"
             />
             <figcaption>DMS: the cabin camera identifies the driver and watches for distraction and fatigue.</figcaption>
           </figure>

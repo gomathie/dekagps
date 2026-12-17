@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Home page video wall: a "Live view" panel with four dashcam screens (road with collision risk, cabin with driver identification, open road, interior), replacing the stats band. New photo `images/dashcam-interior-highway.webp` (Unsplash UkPxN57vaDc, Nicole Logan).
+- Documentation, About the platform: "The OneGPS engine runs on the Wialon, Navixy and Flespi telematics platforms", with links to their sites (open in a new tab).
 - FAQ sections on Fleet Management, Fuel Monitoring, Tracking Solutions and Driver Behavior (shared `FaqAccordion`). Answers come from the documentation and match the plan contents on the Pricing page.
 - `DashcamView` component: a photo shown as a OneGPS camera frame (REC, channel, date/time, coordinates, speed, optional AI event and detection boxes). Used on the Video Telematics page (road, collision-risk and driver-identification frames) and in a new video telematics section on the home page. Photos from Unsplash (Unsplash License): `dashcam-road-trucks-ahead.webp` (5k68xh2BS3g, Sweder Breet), `dashcam-road-open-highway.webp` (4sjvWDKqAps, Angelo Casto), `dashcam-cabin-driver.webp` (o4yi2U-qcf0, Fortune Vieyra).
 - Video Telematics page (`/video-telematics`): problem-led sections, AI driver-monitoring and ADAS alerts, live and recorded video features, the three dashcam options with prices, a four-step setup, an FAQ and a CTA. Linked from the Services overview, the footer and the Pricing dashcam section. New photo `images/video-telematics-dashcam-road.webp` (Unsplash zdQgdpzIGFM, leoon liang, Unsplash License).
@@ -23,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Print support for the guide:** `@media print` rules in `src/style.css` replace the reference's separate print pages with clean black-on-white output (chrome, sidebar and pager hidden, figures and table rows kept off page boundaries).
 
 ### Changed
+- Prices are shown only on the Pricing page. Video Telematics hardware cards, FAQ cost answers (Video Telematics, Fuel Monitoring, Tracking Solutions), the home dashcam button and the /video-telematics meta description no longer state prices.
+- Home Solutions section redesigned: whole-card links, rounded icon tiles, category tags, white titles, an "Explore" footer with a circular arrow, and a "View all services" link. The shared `.solution-card` rules (gold bar, spaced gold titles) were detached; the component owns its styles.
+- `DashcamView` keeps its top bar on one line in small frames (container query hides the date).
+- Docs importer: new `{ after, add }` content rule; `check:docs` allows outbound links only to an allowlist (`wialon.com`, `www.navixy.com`, `flespi.com`).
 - Buttons modernised site-wide in the shared rules: sentence-case labels at 15 px (16 px large), pill shape, solid gold primary with a soft hover ring, glass secondary, light gold outline, visible keyboard focus ring, press feedback. `.learn-more` links are sentence case with an underline on hover (the scoped copy in `Solutions.vue` was removed); tab pills and the hero text link follow the same style. New token `--accent-gold-hover`.
 - FAQ page uses the shared `FaqAccordion` component instead of its own accordion markup and state.
 - Home stats: values do not wrap, and use a smaller size on phones.
@@ -111,6 +117,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Corrupted `README.md` (Git saw it as binary):** The file ended with a UTF-16LE fragment (`# dekagps`) and NUL bytes — an accidental PowerShell redirection artifact — which made Git classify the whole README as binary and hide it from diffs and review. The stray bytes were removed byte-precisely, so the README is valid UTF-8 and diffs as text again.
 
 ### Removed
+- Home stats band (years, support hours, languages, API endpoint count).
 - **Unsourced performance figures:** -25% maintenance costs, +30% vehicle lifespan and 99% on-time schedule (Fleet Management), 99.9% uptime (Tracking Solutions), and the Telematics customer quote claiming a 25% fuel saving.
 - **Unused images:** 166 files in `images/` that no page, stylesheet or HTML file referenced (18.2 MB); 50 images remain.
 - **Documentation pages not offered by OneGPS:** Fuel (fuel-3), QR code, Rebranding, the Guarda, Driver and Tracker apps, the Telegram bot pages, the PTM task manager and its report type, and the garbage collection module. Mentions of them inside kept pages were removed by new importer `CONTENT_RULES`. The guide now has 521 pages in 11 sections; Mobile applications keeps only OneGPS Mobile.
